@@ -2,6 +2,31 @@
 
 <div dir="rtl">
 
+يضم المستودع مهارتين لـ Claude: [صيانة كيا K5](#صيانة-كيا-k5) و[بنك الدم](#المرجع-الأساسي-لبنك-الدم).
+
+## صيانة كيا K5
+
+مرجع عربي لصيانة كيا K5 (جيل DL3) في السعودية لمحركات 2.0 و2.5 والهايبرد، من دليل كيا الرسمي وقائمة أسعار كيا السعودية.
+
+| الملف | ما فيه |
+|---|---|
+| [المواصفات](kia-k5-plugin/skills/kia-k5-maintenance/references/specs.md) | الزيوت، السعات، الكفرات، البطارية |
+| [الجدول](kia-k5-plugin/skills/kia-k5-maintenance/references/schedule.md) | الصيانة العادية والشاقة للشرق الأوسط |
+| [التشخيص والطوارئ](kia-k5-plugin/skills/kia-k5-maintenance/references/diagnosis.md) | اللمبات، الأعطال، الحرارة، الاشتراك، الكفر |
+| [بنفسك](kia-k5-plugin/skills/kia-k5-maintenance/references/diy.md) | خطوات الأعمال البسيطة |
+| [التكلفة والضمان والاستدعاءات](kia-k5-plugin/skills/kia-k5-maintenance/references/costs-warranty-recalls.md) | الأسعار، الاستدعاءات، فحص المستعمل |
+
+</div>
+
+```bash
+claude --plugin-dir ./kia-k5-plugin
+python3 kia-k5-plugin/skills/kia-k5-maintenance/scripts/k5_service.py plan --engine 2.5 --year 2023 --from-km 0 --to-km 100000
+```
+
+<div dir="rtl">
+
+✓ = قُرئ من المصدر الرسمي في ديسمبر 2026، و◻ = معرفة عامة أو مصدر ثانوي. لم يراجعه فني معتمد؛ ملصق سيارتك ودليلها هما المرجع النهائي.
+
 ## المرجع الأساسي لبنك الدم
 
 مرجع عربي في بنك الدم وطب نقل الدم مع المصطلحات الإنجليزية، ومعه مهارة (Skill) لـ Claude وحاسبة صغيرة.
