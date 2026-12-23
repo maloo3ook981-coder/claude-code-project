@@ -4,7 +4,7 @@
 
 ## مدرب المضاربة
 
-مهارة لـ Claude تختبر السهم على ست استراتيجيات بعد العمولة، وتقرأ الشارت، وتعطي رأياً مع الوقف والكمية. تعليمية وليست توصية مرخصة.
+مهارة لـ Claude تختبر السهم على ست استراتيجيات بعد العمولة، وترتب الأسهم بالزخم الشهري، وتفحص السوق بفلتر المؤشر، وتعطي رأياً مع الوقف والكمية. تعليمية وليست توصية مرخصة.
 
 | الملف | ما فيه |
 |---|---|
@@ -20,6 +20,8 @@
 
 ```bash
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices.csv --name "اسم السهم" --html report.html
+python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py momentum prices_folder/ --top 5
+python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py index tasi.csv --name "تاسي"
 ```
 
 <div dir="rtl">

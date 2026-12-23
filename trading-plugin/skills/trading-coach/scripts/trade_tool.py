@@ -11,6 +11,7 @@ import datetime as dt
 import html
 import json
 import math
+import os
 import random
 import statistics as st
 import sys
@@ -62,6 +63,14 @@ ALIASES = {
 }
 
 
+def jump_note(name, ds, c):
+    """قفزة يومية كبيرة غالباً تقسيم أو منحة غير معدلة، وهي تفسد كل الحسابات."""
+    j = [str(ds[i]) for i in range(1, len(c)) if c[i] and c[i - 1] and abs(c[i] / c[i - 1] - 1) > 0.3]
+    if j:
+        print(f"تنبيه: {name} فيه {len(j)} تغير يومي فوق 30% ({'، '.join(j[-3:])}). "
+              "تحقق أن الأسعار معدلة للمنح والتقسيم.", file=sys.stderr)
+
+
 def load(path):
     with open(path, encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
@@ -92,6 +101,7 @@ def load(path):
     if len(ds) < 60:
         sys.exit(f"البيانات {len(ds)} يوماً فقط. أحتاج 60 على الأقل، و200 لمتوسط 200.")
     b = list(zip(*(bars[d] for d in ds)))
+    jump_note(path, ds, b[3])
     return {"d": ds, "o": list(b[0]), "h": list(b[1]), "l": list(b[2]), "c": list(b[3]), "v": list(b[4]),
             "ohlc": bool(col["h"] and col["l"])}
 
@@ -548,14 +558,19 @@ def cmd_report(a):
         up = min((p for p, _ in lv if p > c), default=None)
         dn = max((p for p, _ in lv if p <= c), default=None)
         k = slice(-250, None)
-        data = {"d": [str(x) for x in b["d"][k]], "s": [b["c"][k], t["s50"][k], t["s200"][k]], "up": up, "dn": dn}
+        data = {"d": [str(x) for x in b["d"][k]], "s": [b["c"][k], t["s50"][k], t["s200"][k]],
+                "n": ["الإغلاق", "متوسط 50", "متوسط 200"], "up": up, "dn": dn}
         bars = [(STRATS[q][0], res["all"][q]["cagr"]) for q in STRATS] + [("شراء واحتفاظ", h[0])]
         with open(a.html, "w", encoding="utf-8") as fh:
-            fh.write(page(name, f"{c:,.2f}", b["d"][i], op, why, " ".join(x for x in (vs, old) if x), head, body, bars, data, notes))
+            fh.write(page(name, f"آخر إغلاق {c:,.2f} بتاريخ {b['d'][i]}", op, why, " ".join(x for x in (vs, old) if x),
+                          "السعر ومتوسطاه في آخر 250 يوماً", data, "العائد السنوي لكل استراتيجية بعد التكاليف", bars, head, body, notes))
         print(f"\nالصفحة المرئية: {a.html}")
 
 
-def page(name, price, date, op, why, vs, head, body, bars, data, notes):
+REFS = ("شراء واحتفاظ", "كل الأسهم بالتساوي")
+
+
+def page(name, sub, op, why, vs, title, data, bars_title, bars, head, body, notes):
     e = html.escape
     top = max(max(x for _, x in bars), 0)
     low = -min(min(x for _, x in bars), 0)
@@ -568,12 +583,13 @@ def page(name, price, date, op, why, vs, head, body, bars, data, notes):
         w = abs(x) * unit
         left = zero - w if x < 0 else zero
         lab = f"right:{100 - left + 1:.1f}%" if x < 0 else f"left:{left + w + 1:.1f}%"
-        cls = "ref" if n == "شراء واحتفاظ" else ("neg" if x < 0 else "pos")
-        rows += (f'<div class="bn">{e(n)}</div><div class="bt" title="{e(n)}: {x:+.1%} سنوياً"><i style="left:{zero}%"></i>'
+        cls = "ref" if n in REFS else ("neg" if x < 0 else "pos")
+        rows += (f'<div class="bn">{e(n)}</div><div class="bt" title="{e(n)}: {x:+.1%}"><i style="left:{zero}%"></i>'
                  f'<b class="{cls}" style="left:{left:.1f}%;width:{max(w, .4):.1f}%"></b><span style="{lab}">{x:+.1%}</span></div>')
     table = "<tr>" + "".join(f"<th>{e(x)}</th>" for x in head) + "</tr>"
     table += "".join("<tr>" + "".join(f'<td><bdi dir="{"ltr" if x[:1] in "+-0123456789" else "rtl"}">{e(x)}</bdi></td>' for x in r) + "</tr>" for r in body)
-    return (PAGE.replace("@NAME", e(name)).replace("@PRICE", price).replace("@DATE", str(date)).replace("@OP", e(op))
+    return (PAGE.replace("@NAME", e(name)).replace("@SUB", e(sub)).replace("@CT", e(title)).replace("@BT", e(bars_title))
+            .replace("@LEGEND", "".join(f'<span><i style="background:var(--{v})"></i>{e(n)}</span>' for v, n in zip("abc", data["n"]))).replace("@OP", e(op))
             .replace("@WHY", e(why)).replace("@VS", e(vs)).replace("@BARS", rows).replace("@TABLE", table)
             .replace("@NOTES", "".join(f"<li>{e(x)}</li>" for x in notes))
             .replace("@DATA", json.dumps(data).replace("<", "\\u003c")))
@@ -598,24 +614,298 @@ svg{display:block;width:100%;height:auto;direction:ltr;touch-action:pan-y}svg te
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--gr);white-space:nowrap}th{color:var(--t2);font-weight:500}
 @media(max-width:600px){.bars{grid-template-columns:1fr;gap:4px}.bt{margin-bottom:10px}}
 </style></head><body><main>
-<h1>@NAME</h1><div class="sub">آخر إغلاق @PRICE بتاريخ @DATE</div>
+<h1>@NAME</h1><div class="sub">@SUB</div>
 <div class="op">@OP</div><p>@WHY</p><p>@VS</p>
-<h2>السعر ومتوسطاه في آخر 250 يوماً</h2><div class="card"><div class="lg"><span><i style="background:var(--a)"></i>الإغلاق</span><span><i style="background:var(--b)"></i>متوسط 50</span><span><i style="background:var(--c)"></i>متوسط 200</span></div><div id="tip" class="sub"></div><svg id="ch" viewBox="0 0 900 340" role="img" aria-label="رسم السعر مع متوسط 50 و200"></svg></div>
-<h2>العائد السنوي لكل استراتيجية بعد التكاليف</h2><div class="card"><div class="bars">@BARS</div></div>
+<h2>@CT</h2><div class="card"><div class="lg">@LEGEND</div><div id="tip" class="sub"></div><svg id="ch" viewBox="0 0 900 340" role="img" aria-label="@CT"></svg></div>
+<h2>@BT</h2><div class="card"><div class="bars">@BARS</div></div>
 <h2>نتائج الاختبار</h2><div class="card"><table>@TABLE</table></div>
 <ul>@NOTES</ul><p class="sub">تحليل تعليمي وليس توصية مرخصة.</p>
 </main><script>
 const D=@DATA,svg=document.getElementById('ch'),W=Math.max(300,Math.round(svg.getBoundingClientRect().width)),H=W<600?260:340,L=8,R=64,T=10,B=26,n=D.d.length,tip=document.getElementById('tip');
-const all=D.s.flat().filter(v=>v!=null).concat([D.up,D.dn].filter(v=>v!=null));let lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*.05||1;lo-=p;hi+=p;
-const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo),F=v=>v==null?'-':v.toLocaleString('en',{maximumFractionDigits:2});let o='';
-for(let k=0;k<5;k++){const v=lo+(hi-lo)*(k+.5)/5;o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--gr)"/><text x="${W-R+8}" y="${Y(v)+4}">${F(v)}</text>`}
+const G=D.log?Math.log:v=>v,U=D.log?Math.exp:v=>v,all=D.s.flat().filter(v=>v!=null).concat([D.up,D.dn].filter(v=>v!=null));let lo=G(Math.min(...all)),hi=G(Math.max(...all)),p=(hi-lo)*.05||1;lo-=p;hi+=p;
+const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(hi-G(v))*(H-T-B)/(hi-lo),F=v=>v==null?'-':v.toLocaleString('en',{maximumFractionDigits:2});let o='';
+for(let k=0;k<5;k++){const v=U(lo+(hi-lo)*(k+.5)/5);o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--gr)"/><text x="${W-R+8}" y="${Y(v)+4}">${F(v)}</text>`}
 const q=W<600?2:4;for(let k=0;k<=q;k++){const i=Math.round((n-1)*k/q);o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${k==0?'start':k==q?'end':'middle'}">${D.d[i].slice(0,7)}</text>`}
 [[D.up,'مقاومة'],[D.dn,'دعم']].forEach(([v,t],k)=>{if(v!=null)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--t2)" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(v)+(k?14:-5)}">${t} ${F(v)}</text>`});
-['--c','--b','--a'].forEach((c,k)=>{let d='',m='M';D.s[2-k].forEach((v,i)=>{if(v==null){m='M';return}d+=m+X(i).toFixed(1)+' '+Y(v).toFixed(1);m='L'});o+=`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>`});
+D.s.map((q,k)=>[q,['--a','--b','--c'][k]]).reverse().forEach(([q,c])=>{let d='',m='M';q.forEach((v,i)=>{if(v==null){m='M';return}d+=m+X(i).toFixed(1)+' '+Y(v).toFixed(1);m='L'});o+=`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>`});
 svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o+`<line id="cx" y1="${T}" y2="${H-B}" stroke="var(--ax)"/>`;const cx=document.getElementById('cx');
-function show(i){cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));tip.textContent=`${D.d[i]}، الإغلاق ${F(D.s[0][i])}، متوسط 50: ${F(D.s[1][i])}، متوسط 200: ${F(D.s[2][i])}`}
+function show(i){cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));tip.textContent=D.d[i]+D.n.map((t,k)=>`، ${t}: ${F(D.s[k][i])}`).join('')}
 svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();show(Math.max(0,Math.min(n-1,Math.round(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*(n-1)))))});show(n-1);
 </script></body></html>"""
+
+
+# ---------- محفظة شهرية: الزخم وفلتر المؤشر ----------
+# القرار عند إغلاق آخر يوم في الشهر، والتنفيذ عند إغلاق اليوم التالي.
+def load_many(paths):
+    """مجلد أو عدة ملفات CSV لكل سهم، أو ملف واحد عريض: Date ثم عمود لكل سهم."""
+    files = []
+    for p in paths:
+        files += sorted(os.path.join(p, f) for f in os.listdir(p) if f.lower().endswith(".csv")) if os.path.isdir(p) else [p]
+    if not files:
+        sys.exit("لا توجد ملفات CSV.")
+    S = {}
+    for f in files:
+        with open(f, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        cols = [k for k in (rows[0] if rows else {}) if k]
+        low = {k.strip().lower() for k in cols}
+        if low & set(ALIASES["c"]):
+            try:
+                b = load(f)
+            except SystemExit as x:
+                print(f"تنبيه: تخطيت {f}: {x}", file=sys.stderr)
+                continue
+            S[os.path.basename(f).rsplit(".", 1)[0]] = dict(zip(b["d"], b["c"]))
+        elif len(files) == 1 and len(cols) > 2:
+            dc = next((k for k in cols if k.strip().lower() in ALIASES["date"]), cols[0])
+            raw = [(r[dc] or "").strip().split("T")[0].split(" ")[0] for r in rows]
+            fmt = date_format(raw)
+            for k in cols:
+                if k == dc:
+                    continue
+                q = {}
+                for r, x in zip(rows, raw):
+                    v = num(r[k])
+                    try:
+                        if v and v > 0:
+                            q[dt.datetime.strptime(x, fmt).date()] = v
+                    except ValueError:
+                        pass
+                if q:
+                    ds = sorted(q)
+                    jump_note(k, ds, [q[d] for d in ds])
+                    S[k.strip()] = q
+        else:
+            print(f"تنبيه: تخطيت {f}: لا يوجد عمود إغلاق.", file=sys.stderr)
+    days = sorted(set().union(*S.values())) if S else []
+    px, seen = {}, {}
+    for k, q in S.items():
+        out, age, last, n = [], [], None, None
+        for i, d in enumerate(days):
+            if d in q:
+                last, n = q[d], i
+            out.append(last)
+            age.append(None if n is None else i - n)
+        px[k], seen[k] = out, age
+    return days, px, seen
+
+
+def month_ends(days):
+    return [i for i in range(len(days) - 1) if (days[i].year, days[i].month) != (days[i + 1].year, days[i + 1].month)]
+
+
+def simulate(px, targets, cost, lo, hi):
+    """targets: {يوم القرار: {سهم: وزن}}. الباقي نقد بعائد صفر. يعيد المنحنى وعدد الأيام التي جرى فيها تداول."""
+    due = {i + 1: w for i, w in targets.items()}
+    before = [i for i in due if i <= lo]
+    pos, cash, curve, deals = {}, 1.0, [], 0
+    for i in range(lo, hi):
+        if i > lo:
+            for k in pos:
+                pos[k] *= px[k][i] / px[k][i - 1]
+        w = due[max(before)] if i == lo and before else due.get(i)
+        if w is not None:
+            tot = cash + sum(pos.values())
+            moved = sum(abs(w.get(k, 0) * tot - pos.get(k, 0)) for k in set(w) | set(pos))
+            deals += moved > 0.02 * tot
+            tot -= cost * moved
+            pos = {k: x * tot for k, x in w.items() if x}
+            cash = tot - sum(pos.values())
+        curve.append(cash + sum(pos.values()))
+    return curve, deals
+
+
+def perf(curve, days, lo, hi):
+    y = max((days[hi - 1] - days[lo]).days / 365.25, 1e-9)
+    return (curve[-1] / curve[0]) ** (1 / y) - 1, maxdd(curve)
+
+
+def ranks(px, seen, ends, k):
+    """زخم 12-1 عند نهاية الشهر k: من قبل 12 شهراً إلى قبل شهر واحد."""
+    a, b, now = ends[k - 12], ends[k - 1], ends[k]
+    r = {s: p[b] / p[a] - 1 for s, p in px.items() if p[a] and seen[s][now] <= 5 and seen[s][a] <= 5}
+    return sorted(r.items(), key=lambda x: -x[1])
+
+
+def pick(rank, px, now, top, trend):
+    keep = [s for s, _ in rank[:top]]
+    if trend:
+        keep = [s for s in keep if now >= 199 and None not in px[s][now - 199:now + 1]
+                and px[s][now] > st.mean(px[s][now - 199:now + 1])]
+    return keep
+
+
+def sample(days, lo, hi, curves):
+    """نقطة لكل أسبوع تقريباً حتى تبقى الصفحة خفيفة."""
+    step = max((hi - lo) // 400, 1)
+    ix = list(range(0, hi - lo, step))
+    if ix[-1] != hi - lo - 1:
+        ix.append(hi - lo - 1)
+    return [str(days[lo + j]) for j in ix], [[c[j] / c[0] for j in ix] for c in curves]
+
+
+def cmd_momentum(a):
+    days, px, seen = load_many(a.paths)
+    top, n = a.top, len(days)
+    if top < 1:
+        sys.exit("عدد الأسهم --top يجب أن يكون 1 فأكثر.")
+    if len(px) < 2 * top:
+        sys.exit(f"لاختيار {top} أحتاج {2 * top} أسهم على الأقل، والموجود {len(px)}. الأفضل 20 فأكثر.")
+    ends = month_ends(days)
+    if len(ends) < 14:
+        sys.exit("أحتاج 14 شهراً مكتملاً على الأقل للترتيب، وخمس سنوات للاختبار.")
+    cost = (a.fee + a.slippage) / 100
+    today = dt.date.today()
+    closed = (today.year, today.month) != (days[-1].year, days[-1].month)
+    live = ends + [n - 1]  # آخر يوم: قرار نهائي إن انتهى شهره، وإلا معاينة
+    R = {k: ranks(px, seen, live, k) for k in range(12, len(live))}
+    ok_k = [k for k in R if len(R[k]) >= 2 * top]
+    if not ok_k:
+        sys.exit("لا يوجد شهر فيه عدد كافٍ من الأسهم ذات تاريخ سنة كاملة.")
+    book = {k: pick(R[k], px, live[k], top, a.trend_filter) for k in ok_k}
+    last = len(live) - 1
+    if last not in book:
+        sys.exit("الأسهم ذات البيانات الحديثة لا تكفي للترتيب الآن.")
+    age = (today - days[-1]).days
+    state = "قرار آخر الشهر" if closed else "معاينة قبل نهاية الشهر، والقرار عند آخر إغلاق فيه"
+    prev = book.get(last - 1, [])
+    buy = [s for s in book[last] if s not in prev]
+    sell = [s for s in prev if s not in book[last]]
+
+    print(f"# الزخم الشهري: أقوى {top} من {len(R[last])} سهماً\n{state}، بتاريخ {days[-1]}.")
+    if age > 5:
+        print(f"⚠️ البيانات عمرها {age} يوماً. لا تنفذ عليها.")
+    print(f"\nالمحفظة: **{'، '.join(book[last]) or 'نقد'}**، وزن كل سهم {1 / top:.0%}"
+          + (f"، والباقي نقد {1 - len(book[last]) / top:.0%}." if len(book[last]) < top else "."))
+    print(f"مقارنة بالشهر السابق: شراء {'، '.join(buy) or 'لا شيء'} | بيع {'، '.join(sell) or 'لا شيء'}")
+    print("\n| الترتيب | السهم | زخم 12-1 | ضمن المحفظة |\n|---|---|---|---|")
+    for j, (s, r) in enumerate(R[last][:max(2 * top, 10)], 1):
+        print(f"| {j} | {s} | {r:+.0%} | {'نعم' if s in book[last] else 'لا'} |")
+
+    hist = [k for k in ok_k if k < len(ends)]
+    if len(hist) < 24:
+        print("\nالتاريخ أقل من سنتين بعد فترة الترتيب، فلا يوجد اختبار. الترتيب وحده لا يثبت شيئاً.")
+        return
+    mom = {live[k]: {s: 1 / top for s in book[k]} for k in hist}
+    equal = {live[k]: {s: 1 / len(R[k]) for s, _ in R[k]} for k in hist}
+    lo = live[hist[0]] + 1
+    cut = lo + (n - lo) // 2
+    spans = (("الفترة كاملة", lo, n), ("النصف الأول", lo, cut), ("النصف الثاني", cut, n))
+    res, curves = [], None
+    for title, x, y in spans:
+        cm, _ = simulate(px, mom, cost, x, y)
+        ce, _ = simulate(px, equal, cost, x, y)
+        curves = curves or (cm, ce)
+        res.append((title, days[x], days[y - 1], perf(cm, days, x, y), perf(ce, days, x, y)))
+
+    # هل الترتيب أفضل من اختيار عشوائي للعدد نفسه؟ قبل التكاليف، وبلا فلتر الاتجاه
+    rnd, legs = random.Random(7), []
+    for k in hist:
+        i, j = live[k] + 1, min(live[k + 1] + 1, n - 1)
+        if j > i:
+            legs.append(([px[s][j] / px[s][i] for s, _ in R[k]]))
+    real = sum(math.log(sum(g[:top]) / top) for g in legs)
+    luck = sum(sum(math.log(sum(rnd.sample(g, top)) / top) for g in legs) >= real for _ in range(1000)) / 1000
+
+    years = (days[-1] - days[lo]).days / 365.25
+    beats = all(r[3][0] > r[4][0] for r in res)
+    if len(R[last]) < 15 or years < 5:
+        op, why = "عينة صغيرة", f"{len(R[last])} سهماً و{years:.1f} سنة. الحد الأدنى للحكم 15 سهماً و5 سنوات."
+    elif beats and luck <= 0.05:
+        op, why = "الزخم مدعوم على هذه القائمة", "تفوق على شراء كل الأسهم بالتساوي في نصفي الفترة، وعلى 95% فأكثر من الاختيارات العشوائية."
+    elif res[0][3][0] > res[0][4][0]:
+        op, why = "الزخم غير مثبت على هذه القائمة", "تفوق في المجموع، لكن ليس في النصفين معاً أو قد يكون حظاً."
+    else:
+        op, why = "الزخم لا يعمل على هذه القائمة", "شراء كل الأسهم بالتساوي كان أفضل."
+    print(f"\n## الاختبار: {op}\n{why}\n")
+    head = ["الفترة", "من", "إلى", "الزخم سنوياً", "أقصى هبوط للزخم", "كل الأسهم بالتساوي", "أقصى هبوط لها"]
+    body = [[t, str(x), str(y), f"{m[0]:+.1%}", f"{m[1]:.0%}", f"{e[0]:+.1%}", f"{e[1]:.0%}"] for t, x, y, m, e in res]
+    print("| " + " | ".join(head) + " |\n" + "|---" * len(head) + "|")
+    for r in body:
+        print("| " + " | ".join(r) + " |")
+    notes = [f"اختيارات عشوائية عادلت الترتيب أو تفوقت عليه: {luck:.1%} من 1000.",
+             f"التكلفة {cost * 100:.2f}% لكل جهة على كل ما يُباع ويُشترى.",
+             "إذا اخترت القائمة اليوم من شركات ناجحة فالنتيجة أعلى من الواقع، لأنك تعرف من نجا.",
+             "لا يوجد وقف خسارة في هذه الاستراتيجية. الخروج عند مراجعة الشهر فقط."]
+    if a.trend_filter:
+        notes[0] += " هذا الفحص لترتيب الزخم وحده، دون فلتر متوسط 200."
+    print("\n" + "\n".join("- " + x for x in notes))
+    if a.html:
+        d, (m, e) = sample(days, lo, n, curves)
+        data = {"d": d, "s": [m, e], "n": ["الزخم", "كل الأسهم بالتساوي"], "up": None, "dn": None, "log": True}
+        with open(a.html, "w", encoding="utf-8") as fh:
+            fh.write(page("الزخم الشهري", f"{state}، بتاريخ {days[-1]}", "المحفظة: " + ("، ".join(book[last]) or "نقد"),
+                          f"{op}. {why}", f"البيانات عمرها {age} يوماً، فلا تنفذ عليها." if age > 5 else "",
+                          "نمو ريال واحد بعد التكاليف (مقياس لوغاريتمي)", data,
+                          "زخم آخر سنة دون آخر شهر", R[last][:max(2 * top, 10)], head, body, notes))
+        print(f"\nالصفحة المرئية: {a.html}")
+
+
+def cmd_index(a):
+    b = load(a.csv)
+    days, c, n = b["d"], b["c"], len(b["c"])
+    ma = sma(c, a.ma)
+    if ma[-1] is None:
+        sys.exit(f"أحتاج {a.ma} يوماً على الأقل، والموجود {n}.")
+    ends = month_ends(days)
+    today = dt.date.today()
+    closed = (today.year, today.month) != (days[-1].year, days[-1].month)
+    known = [i for i in ends if ma[i] is not None]
+    dec = n - 1 if closed or not known else known[-1]
+    on = c[dec] > ma[dec]
+    age = (today - days[-1]).days
+    print(f"# فلتر المؤشر: {a.name or a.csv}")
+    if age > 5:
+        print(f"⚠️ البيانات عمرها {age} يوماً. لا تبنِ عليها قراراً اليوم.")
+    op = "السوق فوق المتوسط: الشراء مسموح" if on else "السوق تحت المتوسط: نقد"
+    print(f"**{op}.** آخر قرار شهري بتاريخ {days[dec]}.")
+    print(f"آخر إغلاق {c[-1]:,.2f}، ومتوسط {a.ma} يوماً {ma[-1]:,.2f}، والفرق {c[-1] / ma[-1] - 1:+.1%}.")
+    if not closed and (c[-1] > ma[-1]) != on:
+        print("تنبيه: الوضع اليوم عكس قرار الشهر. القاعدة تنتظر آخر إغلاق في الشهر.")
+    if len(known) < 24:
+        print("\nالتاريخ لا يكفي للاختبار (سنتان بعد أول متوسط).")
+        return
+    cost = (a.fee + a.slippage) / 100
+    px = {"x": c}
+    rule = {i: {"x": 1.0 if c[i] > ma[i] else 0.0} for i in known}
+    keep = {known[0]: {"x": 1.0}}
+    lo = known[0] + 1
+    cut = lo + (n - lo) // 2
+    res, curves, deals = [], None, 0
+    for title, x, y in (("الفترة كاملة", lo, n), ("النصف الأول", lo, cut), ("النصف الثاني", cut, n)):
+        f, d = simulate(px, rule, cost, x, y)
+        h, _ = simulate(px, keep, cost, x, y)
+        if curves is None:
+            curves, deals = (f, h), d
+        res.append((title, days[x], days[y - 1], perf(f, days, x, y), perf(h, days, x, y)))
+    years = (days[-1] - days[lo]).days / 365.25
+    safer = all(r[3][1] > 0.75 * r[4][1] for r in res)
+    gain = res[0][3][0] - res[0][4][0]
+    if years < 8:
+        verdict_, why = "عينة صغيرة", f"{years:.1f} سنة فقط. يحتاج الفلتر 8 سنوات على الأقل ليمر بسوق هابط."
+    elif safer:
+        verdict_, why = "الفلتر خفف الهبوط", f"قلل أقصى هبوط بالربع فأكثر في نصفي الفترة، وفرق العائد السنوي {gain:+.1%}."
+    else:
+        verdict_, why = "الفلتر غير مثبت على هذا المؤشر", f"لم يقلل الهبوط بوضوح في النصفين معاً، وفرق العائد السنوي {gain:+.1%}."
+    print(f"\n## الاختبار: {verdict_}\n{why}\n")
+    head = ["الفترة", "من", "إلى", "الفلتر سنوياً", "أقصى هبوط للفلتر", "الاحتفاظ سنوياً", "أقصى هبوط للاحتفاظ"]
+    body = [[t, str(x), str(y), f"{f[0]:+.1%}", f"{f[1]:.0%}", f"{h[0]:+.1%}", f"{h[1]:.0%}"] for t, x, y, f, h in res]
+    print("| " + " | ".join(head) + " |\n" + "|---" * len(head) + "|")
+    for r in body:
+        print("| " + " | ".join(r) + " |")
+    notes = [f"عدد مرات الدخول والخروج: {deals} خلال {years:.0f} سنة. التكلفة {cost * 100:.2f}% للجهة.",
+             "النقد محسوب بعائد صفر، والتوزيعات غير محسوبة إن كان ملف المؤشر سعرياً فقط.",
+             "المؤشر نفسه لا يُشترى. التنفيذ يكون بصندوق يتبعه، أو باستخدام القرار إذناً للمضاربة على الأسهم."]
+    print("\n" + "\n".join("- " + x for x in notes))
+    if a.html:
+        d, (f, h) = sample(days, lo, n, curves)
+        data = {"d": d, "s": [f, h], "n": ["مع الفلتر", "احتفاظ"], "up": None, "dn": None, "log": True}
+        bars = [("مع الفلتر", res[0][3][1]), ("شراء واحتفاظ", res[0][4][1])]
+        with open(a.html, "w", encoding="utf-8") as fh:
+            fh.write(page(f"فلتر المؤشر: {a.name or a.csv}", f"آخر إغلاق {c[-1]:,.2f} بتاريخ {days[-1]}", op, f"{verdict_}. {why}",
+                          f"البيانات عمرها {age} يوماً، فلا تبنِ عليها قراراً اليوم." if age > 5 else "",
+                          "نمو ريال واحد بعد التكاليف (مقياس لوغاريتمي)", data, "أقصى هبوط", bars, head, body, notes))
+        print(f"\nالصفحة المرئية: {a.html}")
 
 
 def cmd_size(a):
@@ -766,6 +1056,20 @@ def main():
     q.add_argument("--html", help="مسار صفحة مرئية بالرسوم")
     costs(q)
     q.set_defaults(fn=cmd_report)
+    q = s.add_parser("momentum", help="الزخم الشهري: ترتيب عدة أسهم واختبارها")
+    q.add_argument("paths", nargs="+", help="مجلد، أو ملفات CSV، أو ملف واحد فيه عمود لكل سهم")
+    q.add_argument("--top", type=int, default=5, help="عدد الأسهم المختارة")
+    q.add_argument("--trend-filter", action="store_true", help="استبدل السهم تحت متوسط 200 بنقد")
+    q.add_argument("--html", help="مسار صفحة مرئية")
+    costs(q)
+    q.set_defaults(fn=cmd_momentum)
+    q = s.add_parser("index", help="فلتر المؤشر: هل السوق فوق متوسط 200؟")
+    q.add_argument("csv")
+    q.add_argument("--name")
+    q.add_argument("--ma", type=int, default=200)
+    q.add_argument("--html", help="مسار صفحة مرئية")
+    costs(q)
+    q.set_defaults(fn=cmd_index)
     q = s.add_parser("backtest", help="اختبار الاستراتيجيات على ملف أسعار")
     q.add_argument("csv")
     q.add_argument("--strategy", choices=["all", *STRATS], default="all")
