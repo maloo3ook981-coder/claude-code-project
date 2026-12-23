@@ -21,6 +21,9 @@ URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?period1=0&period2={}
 LIMIT = 0.112  # حد التذبذب 10% مع هامش صغير
 EVENT = 0.22   # تغير لا يمكن أن يحدث في جلسة عادية: زيادة أو تخفيض رأس مال غير معدل
 
+# كميات التداول السعودية في هذا المصدر تالفة في هذه الفترة (جزء من الألف من الواقع). الأسعار سليمة.
+BAD_VOLUME = (dt.date(2023, 3, 1), dt.date(2023, 6, 18))
+
 
 def fetch(sym):
     q = urllib.request.Request(URL.format(urllib.parse.quote(sym), int(time.time())), headers={"User-Agent": "Mozilla/5.0"})
@@ -90,6 +93,7 @@ def main():
         note = ""
         if saudi:
             rows, dropped, events = clean_saudi(rows)
+            rows = [r[:5] + [0.0] if BAD_VOLUME[0] <= r[0] <= BAD_VOLUME[1] else r for r in rows]
             note = (f"، حُذفت {dropped} قراءة خاطئة" if dropped else "") + (
                 f"، حُيّدت قفزات: {'، '.join(events)}" if events else "")
         path = os.path.join(a.out, s.replace(".SR", "").replace("^", "") + ".csv")

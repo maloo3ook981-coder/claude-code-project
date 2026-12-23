@@ -118,6 +118,18 @@ def sma(x, n):
     return out
 
 
+def avg_traded(x, n):
+    """متوسط آخر n جلسة لها تداول. الصفر في المصادر المجانية غالباً عطلة أو رقم ناقص، وليس غياب تداول."""
+    out, q = [], []
+    for a in x:
+        if a > 0:
+            q.append(a)
+            if len(q) > n:
+                q.pop(0)
+        out.append(sum(q) / n if len(q) == n else None)
+    return out
+
+
 def ema(x, n):
     out, k = [None] * len(x), 2 / (n + 1)
     if len(x) < n:
@@ -187,7 +199,7 @@ def indicators(b):
     e12, e26 = ema(c, 12), ema(c, 26)
     macd = [None if y is None else x - y for x, y in zip(e12, e26)]
     sig = [None] * 25 + ema(macd[25:], 9)
-    va = [None] + sma(b["v"], 20)[:-1]
+    va = [None] + avg_traded(b["v"], 20)[:-1]
     return {
         "s5": sma(c, 5), "s20": mid, "s50": sma(c, 50), "s200": sma(c, 200), "e20": ema(c, 20),
         "rsi14": rsi(c, 14), "rsi2": rsi(c, 2), "atr": a, "adx": adx,
@@ -658,7 +670,7 @@ def load_many(paths):
             k = os.path.basename(f).rsplit(".", 1)[0]
             S[k] = dict(zip(b["d"], b["c"]))
             if any(b["v"]):  # متوسط قيمة التداول لآخر 63 جلسة، معروف في يوم القرار
-                vol[k] = dict(zip(b["d"], sma([x * y for x, y in zip(b["c"], b["v"])], 63)))
+                vol[k] = dict(zip(b["d"], avg_traded([x * y for x, y in zip(b["c"], b["v"])], 63)))
         elif len(files) == 1 and len(cols) > 2:
             dc = next((k for k in cols if k.strip().lower() in ALIASES["date"]), cols[0])
             raw = [(r[dc] or "").strip().split("T")[0].split(" ")[0] for r in rows]
