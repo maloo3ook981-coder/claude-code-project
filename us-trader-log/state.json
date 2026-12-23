@@ -1,0 +1,15 @@
+{
+ "started": "2026-12-22",
+ "last": "2026-12-22",
+ "goal": {
+  "trades": 100,
+  "months": 12,
+  "t": 2.0
+ },
+ "settings": {
+  "capital": 20000.0,
+  "fee": 0.15,
+  "slippage": 0.05,
+  "min_fee": 2.0
+ }
+}

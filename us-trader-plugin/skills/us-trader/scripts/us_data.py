@@ -9,7 +9,6 @@ import datetime as dt
 import json
 import os
 import re
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -207,25 +206,25 @@ def earnings(sym, today=None):
 
 
 # ---------- قائمة الأسهم ----------
-def universe():
-    with open(UNIVERSE, encoding="utf-8-sig", newline="") as fh:
+def universe(path=None):
+    with open(path or UNIVERSE, encoding="utf-8-sig", newline="") as fh:
         return [(r["symbol"], r["name"], r["sector"]) for r in csv.DictReader(fh)]
 
 
-def refresh_universe():
-    """يعيد بناء القائمة من مكونات S&P 500 وقطاعاتها. القائمة تتغير كل ربع تقريباً."""
+def refresh_universe(path=None):
+    """يعيد بناء القائمة من مكونات S&P 500 وقطاعاتها. القائمة تتغير كل ربع تقريباً. path لحفظ لقطة بدل قائمة المهارة."""
     row = r'\["([A-Z.]+)","((?:[^"\\]|\\.)*)"'
     page = get(SA + "list/sp-500-stocks/")
     names = dict(re.findall(row + r",[\d.]+,", page))
     if len(names) < 450:
-        sys.exit(f"قُرئت {len(names)} شركة فقط. تغيّر شكل الصفحة، فلم تُحدّث القائمة.")
+        raise SourceError(f"stockanalysis.com: قُرئت {len(names)} شركة فقط. تغيّر شكل الصفحة، فلم تُحدّث القائمة")
     sec = {}
     for slug, ar in SECTORS.items():
         h = get(f"{SA}stocks/sector/{slug}/")
         for s, _ in re.findall(row, h[h.find("kit.start"):]):
             sec[s] = ar
         time.sleep(0.5)
-    with open(UNIVERSE, "w", encoding="utf-8", newline="") as fh:
+    with open(path or UNIVERSE, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["symbol", "name", "sector"])
         w.writerows((s, json.loads(f'"{n}"'), sec.get(s, "غير محدد")) for s, n in sorted(names.items()))

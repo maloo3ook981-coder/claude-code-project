@@ -548,6 +548,15 @@ def cmd_size(a):
     show_size(size(a.capital, a.entry, a.stop, a.risk, a.max_position, -abs(a.gap) / 100, fee=a.fee, slip=a.slippage, min_fee=a.min_fee))
 
 
+def check_sah(p, a):
+    now = dt.datetime.now(ud.KSA)
+    if len(a.sah.split(",")) != 6 or not re.fullmatch(r"\d{4}-\d\d", a.sah_month or ""):
+        p.error("--sah يحتاج 6 عوائد، ومعه --sah-month بصيغة 2026-12")
+    y, mo = map(int, a.sah_month.split("-"))
+    if not 0 <= (now.year - y) * 12 + now.month - mo <= 1:
+        p.error(f"عائد صح بتاريخ {a.sah_month} ليس حديثاً")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
@@ -600,12 +609,7 @@ def main():
         if len(a.symbols) > 1 and any((a.shariah, a.audit, a.related, a.earnings)):
             p.error("نتائج التحقق وموعد النتائج تخص سهماً واحداً، فمرر رمزاً واحداً معها")
         if a.sah:
-            now = dt.datetime.now(ud.KSA)
-            if len(a.sah.split(",")) != 6 or not re.fullmatch(r"\d{4}-\d\d", a.sah_month or ""):
-                p.error("--sah يحتاج 6 عوائد، ومعه --sah-month بصيغة 2026-12")
-            y, mo = map(int, a.sah_month.split("-"))
-            if not 0 <= (now.year - y) * 12 + now.month - mo <= 1:
-                p.error(f"عائد صح بتاريخ {a.sah_month} ليس حديثاً")
+            check_sah(p, a)
     try:
         a.fn(a)
     except ud.SourceError as e:

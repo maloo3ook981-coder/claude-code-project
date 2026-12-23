@@ -1,0 +1,19 @@
+date,symbol,name,sector,strategies,main,close,stop,mom,atr_pct,median_atr,calm,earnings,blocked,ontime,filter,filter_hard
+2026-12-22,TRGP,Targa Resources Corp.,الطاقة,pullback,pullback,312.31,289.7,0.5847,0.02869,0.02863,1,بعيدة,,1,استبعاد,0
+2026-12-22,COP,ConocoPhillips,الطاقة,pullback,pullback,135.24,124.233,0.5231,0.02624,0.02863,1,2027-02-04,,1,استبعاد,0
+2026-12-22,CVX,Chevron Corporation,الطاقة,pullback,pullback,208.29,193.326,0.4617,0.02159,0.02863,1,2027-01-29,,1,استبعاد,0
+2026-12-22,MSI,"Motorola Solutions, Inc.",التقنية,pullback,pullback,566.35,536.992,0.4177,0.02018,0.02863,1,2027-02-10,,1,استبعاد,0
+2026-12-22,CAH,"Cardinal Health, Inc.",الصحة,pullback,pullback,275.4,259.41,0.3569,0.02076,0.02863,1,2027-02-04,,1,مراجعة,0
+2026-12-22,BAX,Baxter International Inc.,الصحة,pullback,pullback,26.28,25.0254,0.3410,0.02963,0.02863,1,2027-02-11,,1,استبعاد,1
+2026-12-22,ALL,The Allstate Corporation,المالية,pullback,pullback,259.43,243.072,0.3214,0.02341,0.02863,1,2027-02-03,مالية,1,,
+2026-12-22,WELL,Welltower Inc.,العقار,turtle,turtle,258.65,248.452,0.3105,0.01971,0.02863,1,2027-02-09,,1,استبعاد,0
+2026-12-22,MCK,McKesson Corporation,الصحة,pullback,pullback,1080.21,1007.36,0.3077,0.02142,0.02863,1,2027-02-03,,1,مراجعة,0
+2026-12-22,HPQ,HP Inc.,التقنية,pullback,pullback,31.78,28.1095,0.2485,0.04286,0.02863,0,بعيدة,,1,استبعاد,0
+2026-12-22,VZ,Verizon Communications Inc.,الاتصالات,turtle+pullback,turtle,50.41,48.3919,0.2449,0.02002,0.02863,1,2027-01-29,,1,استبعاد,1
+2026-12-22,LYV,"Live Nation Entertainment, Inc.",الاتصالات,pullback,pullback,194.39,185.889,0.2400,0.02285,0.02863,1,بعيدة,,1,استبعاد,0
+2026-12-22,OKE,"ONEOK, Inc.",الطاقة,pullback,pullback,92.38,85.5773,0.2356,0.02610,0.02863,1,بعيدة,,1,استبعاد,1
+2026-12-22,EXR,Extra Space Storage Inc.,العقار,pullback,pullback,156.3,152.638,0.2322,0.01821,0.02863,1,بعيدة,,1,استبعاد,1
+2026-12-22,LMT,Lockheed Martin Corporation,الصناعة,pullback,pullback,614.74,569.361,0.2143,0.02374,0.02863,1,2027-01-28,,1,مراجعة,0
+2026-12-22,ADP,"Automatic Data Processing, Inc.",التقنية,pullback,pullback,312.36,299.462,0.1959,0.02213,0.02863,1,2027-01-27,,1,استبعاد,0
+2026-12-22,KMI,"Kinder Morgan, Inc.",الطاقة,pullback,pullback,33.26,30.8117,0.1893,0.02265,0.02863,1,2027-01-20,,1,استبعاد,1
+2026-12-22,CME,CME Group Inc.,المالية,pullback,pullback,317.25,302.927,0.1819,0.01694,0.02863,1,2027-02-03,مالية,1,,

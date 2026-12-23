@@ -112,4 +112,11 @@ claude --plugin-dir ./us-trader-plugin
 cd us-trader-plugin/skills/us-trader
 python3 scripts/us_trader.py scan --html scan.html
 python3 scripts/us_trader.py check CAH --capital 20000
+python3 scripts/us_log.py run --dir ../../../us-trader-log   # بعد الإغلاق: يسجل الإشارات ويتابعها ورقياً
 ```
+
+<div dir="rtl">
+
+سجل الإشارات الورقية من 22 ديسمبر 2026 في [us-trader-log](us-trader-log/report.md). رأس المال فيه افتراضي.
+
+</div>
