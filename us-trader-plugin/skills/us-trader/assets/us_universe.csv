@@ -1,0 +1,504 @@
+symbol,name,sector
+A,"Agilent Technologies, Inc.",الصحة
+AAPL,Apple Inc.,التقنية
+ABBV,AbbVie Inc.,الصحة
+ABNB,"Airbnb, Inc.",الاستهلاك الكمالي
+ABT,Abbott Laboratories,الصحة
+ACGL,Arch Capital Group Ltd.,المالية
+ACN,Accenture plc,التقنية
+ADBE,Adobe Inc.,التقنية
+ADI,"Analog Devices, Inc.",التقنية
+ADM,Archer-Daniels-Midland Company,الاستهلاك الأساسي
+ADP,"Automatic Data Processing, Inc.",التقنية
+ADSK,"Autodesk, Inc.",التقنية
+AEE,Ameren Corporation,المرافق
+AEP,"American Electric Power Company, Inc.",المرافق
+AFL,Aflac Incorporated,المالية
+AIG,"American International Group, Inc.",المالية
+AIZ,"Assurant, Inc.",المالية
+AJG,Arthur J. Gallagher & Co.,المالية
+AKAM,"Akamai Technologies, Inc.",التقنية
+ALB,Albemarle Corporation,المواد
+ALGN,"Align Technology, Inc.",الصحة
+ALL,The Allstate Corporation,المالية
+ALLE,Allegion plc,الصناعة
+AMAT,"Applied Materials, Inc.",التقنية
+AMCR,Amcor plc,الاستهلاك الكمالي
+AMD,"Advanced Micro Devices, Inc.",التقنية
+AME,"AMETEK, Inc.",الصناعة
+AMGN,Amgen Inc.,الصحة
+AMP,"Ameriprise Financial, Inc.",المالية
+AMT,American Tower Corporation,العقار
+AMZN,"Amazon.com, Inc.",الاستهلاك الكمالي
+ANET,"Arista Networks, Inc.",التقنية
+AON,Aon plc,المالية
+AOS,A. O. Smith Corporation,الصناعة
+APA,APA Corporation,الطاقة
+APD,"Air Products and Chemicals, Inc.",المواد
+APH,Amphenol Corporation,التقنية
+APO,"Apollo Global Management, Inc.",المالية
+APP,AppLovin Corporation,الاتصالات
+APTV,Aptiv PLC,الاستهلاك الكمالي
+ARES,Ares Management Corporation,المالية
+ATO,Atmos Energy Corporation,المرافق
+AVGO,Broadcom Inc.,التقنية
+AVY,Avery Dennison Corporation,الاستهلاك الكمالي
+AWK,"American Water Works Company, Inc.",المرافق
+AXON,"Axon Enterprise, Inc.",الصناعة
+AXP,American Express Company,المالية
+AZO,"AutoZone, Inc.",الاستهلاك الكمالي
+BA,The Boeing Company,الصناعة
+BAC,Bank of America Corporation,المالية
+BALL,Ball Corporation,الاستهلاك الكمالي
+BAX,Baxter International Inc.,الصحة
+BBY,"Best Buy Co., Inc.",الاستهلاك الكمالي
+BDX,"Becton, Dickinson and Company",الصحة
+BE,Bloom Energy Corporation,الصناعة
+BEN,Franklin Templeton Inc.,المالية
+BF.B,Brown-Forman Corporation,الاستهلاك الأساسي
+BG,Bunge Global SA,الاستهلاك الأساسي
+BIIB,Biogen Inc.,الصحة
+BKNG,Booking Holdings Inc.,الاستهلاك الكمالي
+BKR,Baker Hughes Company,الطاقة
+BLK,"BlackRock, Inc.",المالية
+BMY,Bristol-Myers Squibb Company,الصحة
+BNY,The Bank of New York Mellon Corporation,المالية
+BR,"Broadridge Financial Solutions, Inc.",التقنية
+BRK.B,Berkshire Hathaway Inc.,المالية
+BRO,"Brown & Brown, Inc.",المالية
+BSX,Boston Scientific Corporation,الصحة
+BX,Blackstone Inc.,المالية
+BXP,"BXP, Inc.",العقار
+C,Citigroup Inc.,المالية
+CAH,"Cardinal Health, Inc.",الصحة
+CARR,Carrier Global Corporation,الصناعة
+CASY,"Casey's General Stores, Inc.",الاستهلاك الكمالي
+CAT,Caterpillar Inc.,الصناعة
+CB,Chubb Limited,المالية
+CBOE,"Cboe Global Markets, Inc.",المالية
+CBRE,"CBRE Group, Inc.",العقار
+CCI,Crown Castle Inc.,العقار
+CCL,Carnival Corporation Ltd.,الاستهلاك الكمالي
+CDNS,"Cadence Design Systems, Inc.",التقنية
+CDW,CDW Corporation,التقنية
+CEG,Constellation Energy Corporation,المرافق
+CF,"CF Industries Holdings, Inc.",المواد
+CFG,"Citizens Financial Group, Inc.",المالية
+CHD,"Church & Dwight Co., Inc.",الاستهلاك الأساسي
+CHRW,"C.H. Robinson Worldwide, Inc.",الصناعة
+CHTR,"Charter Communications, Inc.",الاتصالات
+CI,The Cigna Group,الصحة
+CIEN,Ciena Corporation,التقنية
+CINF,Cincinnati Financial Corporation,المالية
+CL,Colgate-Palmolive Company,الاستهلاك الأساسي
+CLX,The Clorox Company,الاستهلاك الأساسي
+CMCSA,Comcast Corporation,الاتصالات
+CME,CME Group Inc.,المالية
+CMG,"Chipotle Mexican Grill, Inc.",الاستهلاك الكمالي
+CMI,Cummins Inc.,الصناعة
+CMS,CMS Energy Corporation,المرافق
+CNC,Centene Corporation,الصحة
+CNP,"CenterPoint Energy, Inc.",المرافق
+COF,Capital One Financial Corporation,المالية
+COHR,Coherent Corp.,التقنية
+COIN,"Coinbase Global, Inc.",المالية
+COO,"The Cooper Companies, Inc.",الصحة
+COP,ConocoPhillips,الطاقة
+COR,"Cencora, Inc.",الصحة
+COST,Costco Wholesale Corporation,الاستهلاك الأساسي
+CPAY,"Corpay, Inc.",التقنية
+CPRT,"Copart, Inc.",الصناعة
+CPT,Camden Property Trust,العقار
+CRH,CRH plc,المواد
+CRL,"Charles River Laboratories International, Inc.",الصحة
+CRM,"Salesforce, Inc.",التقنية
+CRWD,"CrowdStrike Holdings, Inc.",التقنية
+CSCO,"Cisco Systems, Inc.",التقنية
+CSGP,"CoStar Group, Inc.",العقار
+CSX,CSX Corporation,الصناعة
+CTAS,Cintas Corporation,الصناعة
+CTSH,Cognizant Technology Solutions Corporation,التقنية
+CVNA,Carvana Co.,الاستهلاك الكمالي
+CVS,CVS Health Corporation,الصحة
+CVX,Chevron Corporation,الطاقة
+D,"Dominion Energy, Inc.",المرافق
+DAL,"Delta Air Lines, Inc.",الصناعة
+DASH,"DoorDash, Inc.",الاستهلاك الكمالي
+DD,"DuPont de Nemours, Inc.",المواد
+DDOG,"Datadog, Inc.",التقنية
+DE,Deere & Company,الصناعة
+DECK,Deckers Outdoor Corporation,الاستهلاك الكمالي
+DELL,Dell Technologies Inc.,التقنية
+DG,Dollar General Corporation,الاستهلاك الأساسي
+DGX,Quest Diagnostics Incorporated,الصحة
+DHI,"D.R. Horton, Inc.",الاستهلاك الكمالي
+DHR,Danaher Corporation,الصحة
+DIS,The Walt Disney Company,الاتصالات
+DLR,"Digital Realty Trust, Inc.",العقار
+DLTR,"Dollar Tree, Inc.",الاستهلاك الأساسي
+DOC,"Healthpeak Properties, Inc.",العقار
+DOV,Dover Corporation,الصناعة
+DOW,Dow Inc.,المواد
+DPZ,"Domino's Pizza, Inc.",الاستهلاك الكمالي
+DRI,"Darden Restaurants, Inc.",الاستهلاك الكمالي
+DTE,DTE Energy Company,المرافق
+DUK,Duke Energy Corporation,المرافق
+DVA,DaVita Inc.,الصحة
+DVN,Devon Energy Corporation,الطاقة
+DXCM,"DexCom, Inc.",الصحة
+EBAY,eBay Inc.,الاستهلاك الكمالي
+ECHO,EchoStar Corporation,الاتصالات
+ECL,Ecolab Inc.,المواد
+ED,"Consolidated Edison, Inc.",المرافق
+EFX,Equifax Inc.,الصناعة
+EG,"Everest Group, Ltd.",المالية
+EIX,Edison International,المرافق
+EL,The Estée Lauder Companies Inc.,الاستهلاك الأساسي
+ELV,"Elevance Health, Inc.",الصحة
+EME,"EMCOR Group, Inc.",الصناعة
+EMR,Emerson Electric Co.,الصناعة
+EOG,"EOG Resources, Inc.",الطاقة
+EQIX,"Equinix, Inc.",العقار
+EQT,EQT Corporation,الطاقة
+ERIE,Erie Indemnity Company,المالية
+ES,Eversource Energy,المرافق
+ESS,"Essex Property Trust, Inc.",العقار
+ETN,Eaton Corporation plc,الصناعة
+ETR,Entergy Corporation,المرافق
+EVRG,"Evergy, Inc.",المرافق
+EW,Edwards Lifesciences Corporation,الصحة
+EXC,Exelon Corporation,المرافق
+EXE,Expand Energy Corporation,الطاقة
+EXPD,"Expeditors International of Washington, Inc.",الصناعة
+EXPE,"Expedia Group, Inc.",الاستهلاك الكمالي
+EXR,Extra Space Storage Inc.,العقار
+F,Ford Motor Company,الاستهلاك الكمالي
+FANG,"Diamondback Energy, Inc.",الطاقة
+FAST,Fastenal Company,الصناعة
+FCX,Freeport-McMoRan Inc.,المواد
+FDS,FactSet Research Systems Inc.,المالية
+FDX,FedEx Corporation,الصناعة
+FDXF,"FedEx Freight Holding Company, Inc.",الصناعة
+FE,FirstEnergy Corp.,المرافق
+FERG,Ferguson Enterprises Inc.,الصناعة
+FFIV,"F5, Inc.",التقنية
+FICO,Fair Isaac Corporation,التقنية
+FIS,"Fidelity National Information Services, Inc.",المالية
+FISV,"Fiserv, Inc.",المالية
+FITB,Fifth Third Bancorp,المالية
+FIX,"Comfort Systems USA, Inc.",الصناعة
+FLEX,Flex Ltd.,التقنية
+FOX,Fox Corporation,غير محدد
+FOXA,Fox Corporation,الاتصالات
+FRT,Federal Realty Investment Trust,العقار
+FSLR,"First Solar, Inc.",التقنية
+FTNT,"Fortinet, Inc.",التقنية
+FTV,Fortive Corporation,التقنية
+GD,General Dynamics Corporation,الصناعة
+GDDY,GoDaddy Inc.,التقنية
+GE,GE Aerospace,الصناعة
+GEHC,GE HealthCare Technologies Inc.,الصحة
+GEN,Gen Digital Inc.,التقنية
+GEV,GE Vernova Inc.,الصناعة
+GILD,"Gilead Sciences, Inc.",الصحة
+GIS,"General Mills, Inc.",الاستهلاك الأساسي
+GL,Globe Life Inc.,المالية
+GLW,Corning Incorporated,التقنية
+GM,General Motors Company,الاستهلاك الكمالي
+GNRC,Generac Holdings Inc.,الصناعة
+GOOG,Alphabet Inc.,غير محدد
+GOOGL,Alphabet Inc.,الاتصالات
+GPC,Genuine Parts Company,الاستهلاك الكمالي
+GPN,Global Payments Inc.,الصناعة
+GRMN,Garmin Ltd.,التقنية
+GS,"The Goldman Sachs Group, Inc.",المالية
+GWW,"W.W. Grainger, Inc.",الصناعة
+HAL,Halliburton Company,الطاقة
+HAS,"Hasbro, Inc.",الاستهلاك الكمالي
+HBAN,Huntington Bancshares Incorporated,المالية
+HCA,"HCA Healthcare, Inc.",الصحة
+HD,"The Home Depot, Inc.",الاستهلاك الكمالي
+HIG,"The Hartford Insurance Group, Inc.",المالية
+HII,"Huntington Ingalls Industries, Inc.",الصناعة
+HLT,Hilton Worldwide Holdings Inc.,الاستهلاك الكمالي
+HON,Honeywell International Inc.,الصناعة
+HONA,Honeywell Aerospace Inc.,الصناعة
+HOOD,"Robinhood Markets, Inc.",المالية
+HPE,Hewlett Packard Enterprise Company,التقنية
+HPQ,HP Inc.,التقنية
+HRL,Hormel Foods Corporation,الاستهلاك الأساسي
+HSIC,"Henry Schein, Inc.",الصحة
+HST,"Host Hotels & Resorts, Inc.",العقار
+HSY,The Hershey Company,الاستهلاك الأساسي
+HUBB,Hubbell Incorporated,الصناعة
+HUM,Humana Inc.,الصحة
+HWM,Howmet Aerospace Inc.,الصناعة
+IBKR,"Interactive Brokers Group, Inc.",المالية
+IBM,International Business Machines Corporation,التقنية
+ICE,"Intercontinental Exchange, Inc.",المالية
+IDXX,"IDEXX Laboratories, Inc.",الصحة
+IEX,IDEX Corporation,الصناعة
+IFF,International Flavors & Fragrances Inc.,المواد
+ILMN,"Illumina, Inc.",الصحة
+INCY,Incyte Corporation,الصحة
+INTC,Intel Corporation,التقنية
+INTU,Intuit Inc.,التقنية
+INVH,Invitation Homes Inc.,العقار
+IP,International Paper Company,الاستهلاك الكمالي
+IQV,IQVIA Holdings Inc.,الصحة
+IR,Ingersoll Rand Inc.,الصناعة
+IRM,Iron Mountain Incorporated,العقار
+ISRG,"Intuitive Surgical, Inc.",الصحة
+IT,"Gartner, Inc.",التقنية
+ITW,Illinois Tool Works Inc.,الصناعة
+IVZ,Invesco Ltd.,المالية
+J,Jacobs Solutions Inc.,الصناعة
+JBHT,"J.B. Hunt Transport Services, Inc.",الصناعة
+JBL,Jabil Inc.,التقنية
+JCI,Johnson Controls International plc,الصناعة
+JKHY,"Jack Henry & Associates, Inc.",المالية
+JNJ,Johnson & Johnson,الصحة
+JPM,JPMorgan Chase & Co.,المالية
+KDP,Keurig Dr Pepper Inc.,الاستهلاك الأساسي
+KEY,KeyCorp,المالية
+KEYS,"Keysight Technologies, Inc.",التقنية
+KHC,The Kraft Heinz Company,الاستهلاك الأساسي
+KIM,Kimco Realty Corporation,العقار
+KKR,KKR & Co. Inc.,المالية
+KLAC,KLA Corporation,التقنية
+KMB,Kimberly-Clark Corporation,الاستهلاك الأساسي
+KMI,"Kinder Morgan, Inc.",الطاقة
+KO,The Coca-Cola Company,الاستهلاك الأساسي
+KR,The Kroger Co.,الاستهلاك الأساسي
+L,Loews Corporation,المالية
+LDOS,"Leidos Holdings, Inc.",التقنية
+LEN,Lennar Corporation,الاستهلاك الكمالي
+LH,Labcorp Holdings Inc.,الصحة
+LHX,"L3Harris Technologies, Inc.",الصناعة
+LII,Lennox International Inc.,الصناعة
+LIN,Linde plc,المواد
+LITE,Lumentum Holdings Inc.,التقنية
+LLY,Eli Lilly and Company,الصحة
+LMT,Lockheed Martin Corporation,الصناعة
+LNG,"Cheniere Energy, Inc.",الطاقة
+LNT,Alliant Energy Corporation,المرافق
+LOW,"Lowe's Companies, Inc.",الاستهلاك الكمالي
+LRCX,Lam Research Corporation,التقنية
+LULU,lululemon athletica inc.,الاستهلاك الكمالي
+LUV,Southwest Airlines Co.,الصناعة
+LVS,Las Vegas Sands Corp.,الاستهلاك الكمالي
+LYB,LyondellBasell Industries N.V.,المواد
+LYV,"Live Nation Entertainment, Inc.",الاتصالات
+MA,Mastercard Incorporated,المالية
+MAA,"Mid-America Apartment Communities, Inc.",العقار
+MAR,"Marriott International, Inc.",الاستهلاك الكمالي
+MAS,Masco Corporation,الصناعة
+MCD,McDonald's Corporation,الاستهلاك الكمالي
+MCHP,Microchip Technology Incorporated,التقنية
+MCK,McKesson Corporation,الصحة
+MCO,Moody's Corporation,المالية
+MDLZ,"Mondelez International, Inc.",الاستهلاك الأساسي
+MDT,Medtronic plc,الصحة
+MET,"MetLife, Inc.",المالية
+META,"Meta Platforms, Inc.",الاتصالات
+MGM,MGM Resorts International,الاستهلاك الكمالي
+MKC,"McCormick & Company, Incorporated",الاستهلاك الأساسي
+MLM,"Martin Marietta Materials, Inc.",المواد
+MMM,3M Company,الصناعة
+MNST,Monster Beverage Corporation,الاستهلاك الأساسي
+MO,"Altria Group, Inc.",الاستهلاك الأساسي
+MPC,Marathon Petroleum Corporation,الطاقة
+MPWR,"Monolithic Power Systems, Inc.",التقنية
+MRK,"Merck & Co., Inc.",الصحة
+MRNA,"Moderna, Inc.",الصحة
+MRSH,"Marsh & McLennan Companies, Inc.",المالية
+MRVL,"Marvell Technology, Inc.",التقنية
+MS,Morgan Stanley,المالية
+MSCI,MSCI Inc.,المالية
+MSFT,Microsoft Corporation,التقنية
+MSI,"Motorola Solutions, Inc.",التقنية
+MTB,M&T Bank Corporation,المالية
+MTD,Mettler-Toledo International Inc.,الصحة
+MU,"Micron Technology, Inc.",التقنية
+NCLH,Norwegian Cruise Line Holdings Ltd.,الاستهلاك الكمالي
+NDAQ,"Nasdaq, Inc.",المالية
+NDSN,Nordson Corporation,الصناعة
+NEE,"NextEra Energy, Inc.",المرافق
+NEM,Newmont Corporation,المواد
+NFLX,"Netflix, Inc.",الاتصالات
+NI,NiSource Inc.,المرافق
+NKE,"NIKE, Inc.",الاستهلاك الكمالي
+NOC,Northrop Grumman Corporation,الصناعة
+NOW,"ServiceNow, Inc.",التقنية
+NRG,"NRG Energy, Inc.",المرافق
+NSC,Norfolk Southern Corporation,الصناعة
+NTAP,"NetApp, Inc.",التقنية
+NTRS,Northern Trust Corporation,المالية
+NUE,Nucor Corporation,المواد
+NVDA,NVIDIA Corporation,التقنية
+NVR,"NVR, Inc.",الاستهلاك الكمالي
+NWS,News Corporation,غير محدد
+NWSA,News Corporation,الاتصالات
+NXPI,NXP Semiconductors N.V.,التقنية
+O,Realty Income Corporation,العقار
+ODFL,"Old Dominion Freight Line, Inc.",الصناعة
+OKE,"ONEOK, Inc.",الطاقة
+OKTA,"Okta, Inc.",التقنية
+OMC,Omnicom Group Inc.,الاتصالات
+ON,ON Semiconductor Corporation,التقنية
+ORCL,Oracle Corporation,التقنية
+ORLY,"O'Reilly Automotive, Inc.",الاستهلاك الكمالي
+OTIS,Otis Worldwide Corporation,الصناعة
+OXY,Occidental Petroleum Corporation,الطاقة
+P,"Everpure, Inc.",التقنية
+PANW,"Palo Alto Networks, Inc.",التقنية
+PAYX,"Paychex, Inc.",التقنية
+PCAR,PACCAR Inc,الصناعة
+PCG,PG&E Corporation,المرافق
+PEG,Public Service Enterprise Group Incorporated,المرافق
+PEP,"PepsiCo, Inc.",الاستهلاك الأساسي
+PFE,Pfizer Inc.,الصحة
+PFG,"Principal Financial Group, Inc.",المالية
+PG,The Procter & Gamble Company,الاستهلاك الأساسي
+PGR,The Progressive Corporation,المالية
+PH,Parker-Hannifin Corporation,الصناعة
+PHM,"PulteGroup, Inc.",الاستهلاك الكمالي
+PKG,Packaging Corporation of America,الاستهلاك الكمالي
+PLD,"Prologis, Inc.",العقار
+PLTR,Palantir Technologies Inc.,التقنية
+PM,Philip Morris International Inc.,الاستهلاك الأساسي
+PNC,"The PNC Financial Services Group, Inc.",المالية
+PNR,Pentair plc,الصناعة
+PNW,Pinnacle West Capital Corporation,المرافق
+PODD,Insulet Corporation,الصحة
+PPG,"PPG Industries, Inc.",المواد
+PPL,PPL Corporation,المرافق
+PRU,"Prudential Financial, Inc.",المالية
+PSA,Public Storage,العقار
+PSX,Phillips 66,الطاقة
+PTC,PTC Inc.,التقنية
+PWR,"Quanta Services, Inc.",الصناعة
+PYPL,"PayPal Holdings, Inc.",المالية
+Q,"Qnity Electronics, Inc.",التقنية
+QCOM,QUALCOMM Incorporated,التقنية
+RCL,Royal Caribbean Cruises Ltd.,الاستهلاك الكمالي
+RDDT,"Reddit, Inc.",الاتصالات
+REG,Regency Centers Corporation,العقار
+REGN,"Regeneron Pharmaceuticals, Inc.",الصحة
+RF,Regions Financial Corporation,المالية
+RJF,"Raymond James Financial, Inc.",المالية
+RKT,"Rocket Companies, Inc.",المالية
+RL,Ralph Lauren Corporation,الاستهلاك الكمالي
+RMD,ResMed Inc.,الصحة
+ROIV,Roivant Sciences Ltd.,الصحة
+ROK,"Rockwell Automation, Inc.",الصناعة
+ROL,"Rollins, Inc.",الاستهلاك الكمالي
+ROP,"Roper Technologies, Inc.",التقنية
+ROST,"Ross Stores, Inc.",الاستهلاك الكمالي
+RSG,"Republic Services, Inc.",الصناعة
+RTX,RTX Corporation,الصناعة
+RVTY,"Revvity, Inc.",الصحة
+SBAC,SBA Communications Corporation,العقار
+SBUX,Starbucks Corporation,الاستهلاك الكمالي
+SCHW,The Charles Schwab Corporation,المالية
+SHW,The Sherwin-Williams Company,المواد
+SJM,The J. M. Smucker Company,الاستهلاك الأساسي
+SKYD,Skydance Corporation,الاتصالات
+SLB,SLB N.V.,الطاقة
+SMCI,"Super Micro Computer, Inc.",التقنية
+SN,"SharkNinja, Inc.",الاستهلاك الكمالي
+SNA,Snap-on Incorporated,الصناعة
+SNDK,Sandisk Corporation,التقنية
+SNPS,"Synopsys, Inc.",التقنية
+SO,The Southern Company,المرافق
+SOLV,Solventum Corporation,الصحة
+SPG,"Simon Property Group, Inc.",العقار
+SPGI,S&P Global Inc.,المالية
+SRE,Sempra,المرافق
+STE,STERIS plc,الصحة
+STLD,"Steel Dynamics, Inc.",المواد
+STT,State Street Corporation,المالية
+STX,Seagate Technology Holdings plc,التقنية
+STZ,"Constellation Brands, Inc.",الاستهلاك الأساسي
+SW,Smurfit Westrock Plc,الاستهلاك الكمالي
+SWK,"Stanley Black & Decker, Inc.",الصناعة
+SWKS,"Skyworks Solutions, Inc.",التقنية
+SYF,Synchrony Financial,المالية
+SYK,Stryker Corporation,الصحة
+SYY,Sysco Corporation,الاستهلاك الأساسي
+T,AT&T Inc.,الاتصالات
+TDG,TransDigm Group Incorporated,الصناعة
+TDY,Teledyne Technologies Incorporated,التقنية
+TEL,TE Connectivity plc,التقنية
+TER,"Teradyne, Inc.",التقنية
+TFC,Truist Financial Corporation,المالية
+TGT,Target Corporation,الاستهلاك الأساسي
+TJX,"The TJX Companies, Inc.",الاستهلاك الكمالي
+TKO,"TKO Group Holdings, Inc.",الاتصالات
+TMO,Thermo Fisher Scientific Inc.,الصحة
+TMUS,"T-Mobile US, Inc.",الاتصالات
+TPL,Texas Pacific Land Corporation,الطاقة
+TPR,"Tapestry, Inc.",الاستهلاك الكمالي
+TRGP,Targa Resources Corp.,الطاقة
+TRMB,Trimble Inc.,التقنية
+TROW,"T. Rowe Price Group, Inc.",المالية
+TRV,"The Travelers Companies, Inc.",المالية
+TSCO,Tractor Supply Company,الاستهلاك الكمالي
+TSLA,"Tesla, Inc.",الاستهلاك الكمالي
+TSN,"Tyson Foods, Inc.",الاستهلاك الأساسي
+TT,Trane Technologies plc,الصناعة
+TTWO,"Take-Two Interactive Software, Inc.",الاتصالات
+TWLO,Twilio Inc.,التقنية
+TXN,Texas Instruments Incorporated,التقنية
+TXT,Textron Inc.,الصناعة
+TYL,"Tyler Technologies, Inc.",التقنية
+UAL,"United Airlines Holdings, Inc.",الصناعة
+UBER,"Uber Technologies, Inc.",التقنية
+UDR,"UDR, Inc.",العقار
+UHS,"Universal Health Services, Inc.",الصحة
+ULTA,"Ulta Beauty, Inc.",الاستهلاك الكمالي
+UNH,UnitedHealth Group Incorporated,الصحة
+UNP,Union Pacific Corporation,الصناعة
+UPS,"United Parcel Service, Inc.",الصناعة
+URI,"United Rentals, Inc.",الصناعة
+USB,U.S. Bancorp,المالية
+V,Visa Inc.,المالية
+VEEV,Veeva Systems Inc.,الصحة
+VICI,VICI Properties Inc.,العقار
+VLO,Valero Energy Corporation,الطاقة
+VLTO,Veralto Corporation,الصناعة
+VMC,Vulcan Materials Company,المواد
+VMRK,Vivmark Residential,العقار
+VRSK,"Verisk Analytics, Inc.",الصناعة
+VRSN,"VeriSign, Inc.",التقنية
+VRT,Vertiv Holdings Co,الصناعة
+VRTX,Vertex Pharmaceuticals Incorporated,الصحة
+VST,Vistra Corp.,المرافق
+VTR,"Ventas, Inc.",العقار
+VTRS,Viatris Inc.,الصحة
+VYLR,Vylor Inc.,المالية
+VZ,Verizon Communications Inc.,الاتصالات
+WAB,Westinghouse Air Brake Technologies Corporation,الصناعة
+WAT,Waters Corporation,الصحة
+WDAY,"Workday, Inc.",التقنية
+WDC,Western Digital Corporation,التقنية
+WEC,"WEC Energy Group, Inc.",المرافق
+WELL,Welltower Inc.,العقار
+WFC,Wells Fargo & Company,المالية
+WM,"Waste Management, Inc.",الصناعة
+WMB,"The Williams Companies, Inc.",الطاقة
+WMT,Walmart Inc.,الاستهلاك الأساسي
+WRB,W. R. Berkley Corporation,المالية
+WSM,"Williams-Sonoma, Inc.",الاستهلاك الكمالي
+WST,"West Pharmaceutical Services, Inc.",الصحة
+WTW,Willis Towers Watson Public Limited Company,المالية
+WY,Weyerhaeuser Company,العقار
+WYNN,"Wynn Resorts, Limited",الاستهلاك الكمالي
+XEL,Xcel Energy Inc.,المرافق
+XOM,ExxonMobil Holdings Corporation,الطاقة
+XYL,Xylem Inc.,الصناعة
+XYZ,"Block, Inc.",التقنية
+YUM,"Yum! Brands, Inc.",الاستهلاك الكمالي
+ZBH,"Zimmer Biomet Holdings, Inc.",الصحة
+ZBRA,Zebra Technologies Corporation,التقنية
+ZTS,Zoetis Inc.,الصحة
