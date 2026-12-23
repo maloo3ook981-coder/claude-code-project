@@ -2,6 +2,28 @@
 
 <div dir="rtl">
 
+## مدرب المضاربة
+
+مهارة لـ Claude تختبر السهم على ست استراتيجيات بعد العمولة، وتقرأ الشارت، وتعطي رأياً مع الوقف والكمية. تعليمية وليست توصية مرخصة.
+
+| الملف | ما فيه |
+|---|---|
+| [المهارة](trading-plugin/skills/trading-coach/SKILL.md) | مسار العمل وقالب الرأي |
+| [الاستراتيجيات](trading-plugin/skills/trading-coach/references/strategies.md) | قواعد الدخول والوقف والخروج |
+| [قراءة الشارت](trading-plugin/skills/trading-coach/references/chart-reading.md) | المستويات والمؤشرات والشموع والنماذج |
+| [المخاطر والخطة](trading-plugin/skills/trading-coach/references/risk-and-plan.md) | حجم الصفقة، دفتر الصفقات، برنامج 12 أسبوعاً |
+| [الأدلة والأسواق](trading-plugin/skills/trading-coach/references/evidence-and-markets.md) | نتائج الاختبار وحدوده، وقواعد السوقين |
+
+تحتاج الأداة Python 3 فقط، وملف أسعار يومي CSV:
+
+</div>
+
+```bash
+python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices.csv --name "اسم السهم" --html report.html
+```
+
+<div dir="rtl">
+
 ## المرجع الأساسي لبنك الدم
 
 مرجع عربي في بنك الدم وطب نقل الدم مع المصطلحات الإنجليزية، ومعه مهارة (Skill) لـ Claude وحاسبة صغيرة.
