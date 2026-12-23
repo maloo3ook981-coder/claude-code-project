@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تصفية تاسي التلقائية</title>
+<meta name="claude:search" content="صفحة عربية تعرض قمعاً يبدأ بكل شركات السوق السعودي (تاسي) ويُسقطها شرطاً بعد شرط حتى يبقى المجتاز. فيها مساران: مضاربة بالشروط الأربعة والاستراتيجيات، واستثمار بفلتر الجودة والنقد والسعر. يضغط الزائر على أي مرحلة ليرى من خرج ولماذا. أشرطة سوداء متدرجة وآخرها برتقالي على خلفية رمادية. Saudi stock market funnel, automatic stock screener.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0c0d0e,#f1f2f3);--panel:light-dark(#fff,#1f2124);--soft:light-dark(#565b61,#a9aeb5);--line:light-dark(#c3c6ca,#3a3d42);--hot:#ff4f00;--hotink:light-dark(#b83600,#ff8a54)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:auto}
+header{padding-bottom:0}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.2;margin:0 0 8px;text-wrap:balance}h2{font-size:clamp(21px,2.6vw,28px);line-height:1.3;margin:0 0 6px}h3{font-size:18px;margin:0}
+p{margin:0;max-width:68ch}.soft,small{color:var(--soft);font-size:14px}
+bdi{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+button{font:500 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;cursor:pointer;text-align:start}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;max-width:520px;border:2px solid var(--ink);border-radius:6px;margin-top:20px;overflow:hidden}
+.tabs button{text-align:center;padding:8px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#funnel{padding-top:22px}
+.st{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) 64px;gap:4px 18px;align-items:center;width:100%;padding:7px 0}
+.st span:first-child{line-height:1.35}.st small{display:block;font-weight:400}
+.st i{display:block;height:36px;background:var(--ink);margin:auto;border-radius:3px;min-width:3px}
+.st b{font-size:24px;text-align:left}
+.st.end i{background:var(--hot)}.st.end b{color:var(--hotink)}
+.st:hover i,.st[aria-expanded=true] i{opacity:.72}
+.out{background:var(--panel);border-radius:8px;padding:12px 18px;margin:2px 0 12px}
+.out ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 24px;max-height:380px;overflow:auto}
+.out li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}.out li small{text-align:left}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:16px}
+article{background:var(--panel);border-radius:8px;padding:16px 18px}article.win{outline:3px solid var(--hot)}
+article header{all:unset;display:flex;justify-content:space-between;gap:12px;align-items:baseline}article header b{font-size:24px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin:12px 0 0}dt{color:var(--soft);font-size:13px;line-height:1.35}dd{margin:0;font-weight:700;font-size:18px}
+article p{margin-top:10px;font-size:15px;line-height:1.5}article p b{color:var(--hotink)}
+.none{background:var(--panel);border-radius:8px;padding:18px;margin-top:16px}
+ul.notes{max-width:75ch;padding-inline-start:20px;margin:8px 0 0}ul.notes li{margin-bottom:6px}
+#old{background:var(--hot);color:#0c0d0e;font-weight:700;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+footer{color:var(--soft);font-size:14px;padding-bottom:48px}a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:640px){.st{grid-template-columns:minmax(0,1fr) 52px}.st i{height:22px}.st span.w{grid-column:1/-1;grid-row:2}}
+</style></head><body>
+<header><p id="old" hidden></p><h1 id="h">جارٍ تحميل التصفية…</h1><p id="sub"></p>
+<div class="tabs" role="tablist"><button role="tab" id="t-trade" data-t="trade">مضاربة</button><button role="tab" id="t-invest" data-t="invest">استثمار</button></div></header>
+<main id="main" hidden>
+<section id="funnel"><p class="soft" id="fnote"></p><div id="rows" style="margin-top:10px"></div></section>
+<section><h2 id="wt"></h2><p class="soft" id="wn"></p><div class="cards" id="win"></div></section>
+<section id="nsec"><h2 id="nt"></h2><p class="soft" id="nn"></p><div class="cards" id="near"></div></section>
+<section id="lsec"><h2>إشارات ناقصة الشروط</h2><p class="soft">تحققت شروط استراتيجية، لكن الشروط الأربعة أو السيولة أو الشرعية لم تكتمل. لا دخول عليها.</p><div class="out"><ul id="loose"></ul></div></section>
+<section><h2>قبل أن تعتمد على النتيجة</h2><ul class="notes">
+<li>لا تجمع المسارين في شرط واحد. في الاختبار من أبريل 2023 إلى ديسمبر 2026 أعطت الشروط الأربعة وحدها <bdi>+7.8%</bdi> سنوياً، ومع قصر الدخول على الناجح في الجودة والدين والنقد <bdi>+1.1%</bdi>. الفترة قصيرة، فهو مؤشر وليس حكماً.</li>
+<li>المجتاز في المضاربة مرشح لصفقة ورقية. الوقف مذكور مع السهم، والخروج عند أول إغلاق تحت متوسط 100 يوم.</li>
+<li>المجتاز في الاستثمار «مرشح للتحقق» وليس «جاهز». تبقى خمسة بنود يدوية: الأطراف ذات العلاقة، ورأي المراجع، والضريبة التكميلية، وتقدير ربح 2027 ونموه، والبنود غير المتكررة.</li>
+<li>عائد الربح المتوقع محسوب من المكرر المتوقع في المصدر، إلا الأسهم التي سُجل لها تقدير 2027 يدوياً.</li>
+<li>البنوك والتأمين والخدمات المالية خارج مسار الاستثمار لأن معاييرها مختلفة، وتدخل مسار المضاربة.</li>
+<li>الشركة التي ينقص رقمها لا تُعد راسبة ولا ناجحة، ويظهر سبب خروجها في مرحلتها.</li>
+</ul></section></main>
+<footer><p>الأسعار من Yahoo Finance، والقوائم من StockAnalysis. <span id="shsrc"></span> تحليل تعليمي وليس توصية مرخصة.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),ltr=x=>`<bdi>${esc(x)}</bdi>`;
+const f=x=>x==null?'غير متاح':x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pc=(x,d=0)=>x==null?'غير متاح':(x<0?'−':'')+Math.abs(x).toFixed(d)+'%';
+const num=t=>esc(t).replace(/(?<![\d;#&])[+\-]?\d[\d,.]*[%x]?(?!;)/g,m=>ltr(m.replace('-','−')));
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n<11?`${n} ${few}`:`${n} ${many}`,firms=n=>cnt(n,'شركة واحدة','شركتان','شركات','شركة');
+let D,tab='trade',open=-1;
+const dl=a=>`<dl>${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${ltr(v)}</dd></div>`).join('')}</dl>`;
+const card=(r,w,body)=>`<article class="${w?'win':''}"><header><h3>${esc(r.n)} <small>${ltr(r.s)}</small></h3><b>${ltr(f(r.c))}</b></header><small>${esc(r.g)}</small>${body}<p class="soft">الشرعية: ${esc(r.sh[1])}</p></article>`;
+const trade=(r,w)=>card(r,w,dl([['صعود السنة',(r.mom>0?'+':'')+pc(r.mom*100)],['التذبذب اليومي',pc(r.vol*100,1)],['متوسط 100 يوم',f(r.s100)]])+(w?`<p><b>${esc(Object.keys(r.sig).join('، '))}</b>. الوقف ${ltr(f(Math.max(...Object.values(r.sig))))}، والخروج عند إغلاق تحت ${ltr(f(r.s100))}.</p>`:''));
+const invest=(r,w)=>card(r,w,dl([['العائد على رأس المال ROIC',pc(r.roic)],['تحويل الربح إلى نقد، 3 سنوات',pc(r.fcf3*100)],['الدين ÷ EBITDA',r.debt<=0?'لا دين':r.debt.toFixed(1)+'x'],['عائد النقد الحر',pc(r.fy,1)],['عائد الربح المتوقع',pc(r.ey,1)],['نهاية آخر قوائم',r.end||'غير متاح']])+(r.why.length?`<p><b>المانع:</b> ${num(r.why.join('، '))}</p>`:'')+(r.warn.length?`<p>تحذير: ${num(r.warn.join('، '))}</p>`:'')+(r.known?`<p>آخر فحص كامل ${ltr(r.known.date)}: ${esc(r.known.class)}، بسبب ${esc(r.known.blocker)}.</p>`:''));
+const draw=()=>{const T=D[tab],tr=tab==='trade';for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
+ if(!T||T.err){$('h').textContent='لم تكتمل تصفية الاستثمار اليوم';$('sub').textContent='مصدر القوائم المالية لم يستجب. النتيجة تُحدّث في التشغيل القادم.';$('main').hidden=true;return}
+ $('main').hidden=false;const S=T.stages,n=T.final.length,all=S[0][2];
+ $('h').textContent=n?`${firms(n)} ${n>2?'اجتازت':n===2?'اجتازتا':'اجتازت'} كل المراحل من ${all}`:'لا يوجد مجتاز اليوم';
+ $('sub').innerHTML=tr?`${D.up>.5?'السوق مناسب للدخول حسب القواعد':'السوق غير مناسب للدخول'}: ${ltr(pc(D.up*100))} من الأسهم السائلة فوق متوسط 200 يوم، والمطلوب أكثر من ${ltr('50%')}. إغلاق ${ltr(D.d)}.`:`العتبة من عائد «صح» ${ltr(D.sah.cur.toFixed(2)+'%')} لشهر ${ltr(D.sah.month)}. الأسعار على إغلاق ${ltr(D.d)}.`;
+ $('fnote').textContent='اضغط على أي مرحلة لترى من خرج عندها ولماذا.';
+ $('rows').innerHTML=S.map(([a,r,k,o],i)=>`<button class="st ${i===S.length-1?'end':''}" data-i="${i}" aria-expanded="${i===open}"><span>${esc(a)}<small>${num(r)}</small></span><span class="w"><i style="width:${k/all*100}%${k?'':';visibility:hidden'}"></i></span><b>${ltr(k)}</b></button>${i===open?`<div class="out"><p>${o.length?`خرجت هنا ${firms(o.length)}`:'لم تخرج أي شركة هنا'}</p><ul>${o.map(([s,m,w])=>`<li><span>${esc(m)} <small>${ltr(s)}</small></span><small>${num(w)}</small></li>`).join('')}</ul></div>`:''}`).join('');
+ $('wt').textContent=tr?'المجتازون النهائيون':'مرشحون للتحقق اليدوي';
+ $('wn').textContent=n?(tr?'مرشحون لصفقة ورقية، وليست توصية.':'اجتازوا كل ما يُفحص آلياً. تبقى البنود اليدوية قبل أي تصنيف.'):'';
+ $('win').innerHTML=n?T.final.map(r=>(tr?trade:invest)(r,1)).join(''):`<p class="none" style="grid-column:1/-1">${tr&&D.up<=.5?'القائمة فارغة لأن شرط السوق لم يتحقق. هذه نتيجة صحيحة وليست خللاً، وستمتلئ وحدها عندما تكتمل الشروط.':'لا أحد اجتاز كل المراحل. القائمة الفارغة نتيجة صحيحة، ولا تُخفف الشروط لملئها.'}</p>`;
+ const N=(tr?T.wait:T.near).filter(r=>!T.final.some(q=>q.s===r.s));$('nsec').hidden=!N.length;
+ $('nt').textContent=tr?`قائمة الانتظار: ${firms(N.length)}`:`جودتها كافية وتوقفت بعدها: ${firms(N.length)}`;
+ $('nn').textContent=tr?'قوية وهادئة وفوق متوسط 100 يوم. ينقصها تحسن السوق أو إشارة دخول أو الشرعية.':'اجتازت الجودة والدين والنقد. المانع مكتوب على كل بطاقة، وأغلبه السعر.';
+ $('near').innerHTML=N.map(r=>(tr?trade:invest)(r,0)).join('');
+ $('lsec').hidden=!tr||!T.loose.length;if(tr)$('loose').innerHTML=T.loose.map(r=>`<li><span>${esc(r.n)} <small>${ltr(r.s)}</small></span><small>ينقصه: ${esc(r.miss.join('، ')||'الشرعية')}</small></li>`).join('')};
+$('rows').onclick=e=>{const b=e.target.closest('.st');if(b){const i=+b.dataset.i;open=open===i?-1:i;draw();$('rows').querySelector(`[data-i="${i}"]`).focus()}};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t};
+const route=()=>{const h=location.hash.slice(1);tab=h==='invest'?h:'trade';open=-1;if(D)draw()};addEventListener('hashchange',route);
+(async()=>{try{const r=await fetch('funnel.json');if(!r.ok)throw r.status;D=await r.json();
+ const age=Math.floor((Date.now()-new Date(D.d+'T15:00:00+03:00'))/864e5);if(age>4){$('old').hidden=false;$('old').textContent=`البيانات عمرها ${age} يوماً. اطلب من Claude تحديثها قبل الاعتماد عليها.`}
+ $('shsrc').textContent=D.shariah?`القوائم الشرعية من أرقام، وتاريخ تحديث كل قائمة: ${D.shariah_date}${D.shariah_live?'':' (نسخة محفوظة)'}.`:'القوائم الشرعية لم تُجلب، فلا يُعد أي سهم مجتازاً نهائياً.';route()
+}catch(e){console.error(e);$('h').textContent='تعذر تحميل البيانات. أعد فتح الصفحة.'}})();
+}
+</script></body></html>

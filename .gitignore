@@ -7,3 +7,4 @@ node_modules/
 *.plugin
 *.zip
 out.html
+tasi-funnel-page/funnel.json
