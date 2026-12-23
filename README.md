@@ -14,14 +14,12 @@
 | [المخاطر والخطة](trading-plugin/skills/trading-coach/references/risk-and-plan.md) | حجم الصفقة، دفتر الصفقات، برنامج 12 أسبوعاً |
 | [الأدلة والأسواق](trading-plugin/skills/trading-coach/references/evidence-and-markets.md) | نتائج الاختبار وحدوده، وقواعد السوقين |
 
-تحتاج الأداة Python 3 فقط. الأول يعرض أسعار تاسي الآن (متأخرة نحو 15 دقيقة)، والثاني يجلب التاريخ اليومي من Yahoo Finance:
+تحتاج الأداة Python 3 فقط. الأول يعرض أسعار تاسي الآن (متأخرة نحو 15 دقيقة)، والثاني يفحص على السهم الذي تختاره كل شروط الاستراتيجيات الست تلقائياً، والثالث يجلب التاريخ اليومي من Yahoo Finance:
 
 </div>
 
 ```bash
 python3 trading-plugin/skills/trading-coach/scripts/live_prices.py
-
-# اختر سهماً، وتُفحص عليه كل شروط الاستراتيجيات الست تلقائياً
 python3 trading-plugin/skills/trading-coach/scripts/check_stock.py البابطين
 python3 trading-plugin/skills/trading-coach/scripts/fetch_prices.py 2222 1120 --out prices/
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices/2222.csv --name "اسم السهم" --html report.html
