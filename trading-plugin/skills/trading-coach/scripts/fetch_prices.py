@@ -35,8 +35,12 @@ def fetch(sym):
     k, adj = res["indicators"]["quote"][0], res["indicators"]["adjclose"][0]["adjclose"]
     off = res["meta"].get("gmtoffset", 0)
     rows = {}
+    # بعد منتصف الليل يعيد المصدر إغلاق آخر جلسة فارغاً مع بقاء كميتها، ويبقى سعر الإغلاق في meta بتاريخه
+    last, done, local = len(res["timestamp"]) - 1, res["meta"], lambda t: dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
     for i, t in enumerate(res["timestamp"]):
         c, a = k["close"][i], adj[i]
+        if i == last and not c and k["volume"][i] and done.get("regularMarketPrice") and local(done.get("regularMarketTime", 0)) == local(t):
+            c = a = done["regularMarketPrice"]
         if not c or not a or c <= 0 or a <= 0:
             continue
         day = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()

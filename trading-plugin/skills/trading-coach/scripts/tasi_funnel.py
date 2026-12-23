@@ -6,11 +6,11 @@ python3 tasi_funnel.py --json funnel.json       # مع حفظ النتائج ل�
 python3 tasi_funnel.py --only trade             # المضاربة وحدها، نحو نصف دقيقة
 
 مسار المضاربة: السيولة، ثم الشروط الأربعة، ثم إشارة من الاستراتيجيات، ثم الشرعية.
-مسار الاستثمار: ما يمكن فحصه آلياً من فلتر تاسي 4.1، ثم الشرعية. الأطراف ذات العلاقة ورأي المراجع والضريبة
+مسار الاستثمار: ما يمكن فحصه آلياً من فلتر تاسي 4.2، ثم الشرعية. الأطراف ذات العلاقة ورأي المراجع والضريبة
 وEPS 2027E تحتاج تحققاً، فأعلى نتيجة هنا «مرشح للتحقق» وليست «جاهز».
 
 المساران منفصلان عمداً: اشتراطهما معاً خفض نتيجة الاختبار (references/evidence-and-markets.md).
-المصادر: query1.finance.yahoo.com للأسعار، وstockanalysis.com للقوائم، وwww.argaam.com للشرعية.
+المصادر: query1.finance.yahoo.com للأسعار ومكان الفوائد المدفوعة، وstockanalysis.com للقوائم، وwww.argaam.com للشرعية.
 """
 import argparse
 import csv
@@ -34,6 +34,7 @@ FINANCIAL = {"البنوك", "التأمين", "الخدمات المالية"} 
 LISTS = ("العصيمي", "الراجحي", "الإنماء", "البلاد")
 SHARIAH = "https://www.argaam.com/ar/company/shariahcompanies/3/3/3"
 SOURCE = "https://stockanalysis.com/quote/tadawul/"
+YAHOO = "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
 RULES = (1, 2, 3, 0)  # ترتيب القواعد الأربعة في القمع: القوة، الهدوء، الاتجاه، ثم حالة السوق
 SHORT = {"trend200": "متابعة الاتجاه (حالة)", "turtle": "السلاحف", "breakout": "اختراق 20", "pullback": "ارتداد",
          "rsi2": "RSI(2)", "squeeze": "بولنجر"}
@@ -87,29 +88,89 @@ def stats(sym):
             "ebitda": g("EBITDA"), "eps": g("Earnings Per Share (EPS)"), "netcash": g("Net Cash"), "ni": g("Net Income")}
 
 
+def interest(sym):
+    """الفوائد المدفوعة بالمليون حسب مكانها في قائمة التدفقات: {"a" سنوي أو "t" آخر 12 شهراً: {"2025-12": (في التمويل، في التشغيل)}}.
+
+    المعايير الدولية تسمح بالمكانين. ما سُجل في التشغيل مخصوم من النقد الحر أصلاً، وما سُجل في التمويل ليس مخصوماً.
+    """
+    kinds = {f"{p}InterestPaid{c}": (k, i) for p, k in (("annual", "a"), ("trailing", "t")) for i, c in enumerate(("CFF", "CFO"))}
+    now = int(time.time())
+    req = urllib.request.Request(f"{YAHOO}{sym}.SR?type={','.join(kinds)}&period1={now - 6 * 366 * 86400}&period2={now}",
+                                 headers={"User-Agent": "Mozilla/5.0"})
+    for n in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                j = json.load(r)
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+            if n == 2:
+                raise
+            time.sleep(2 * (n + 1))
+    out = {"a": {}, "t": {}, "cur": None}
+    for r in j["timeseries"]["result"]:
+        key = r["meta"]["type"][0]
+        for x in r.get(key) or []:
+            if x and key in kinds:
+                (k, i), ym = kinds[key], x["asOfDate"][:7]
+                v = list(out[k].get(ym, (0, 0)))
+                v[i] = abs(x["reportedValue"]["raw"]) / 1e6
+                out[k][ym], out["cur"] = tuple(v), x.get("currencyCode")
+    return out
+
+
+def financed(y, kind, ym, paid, cur):
+    """ما يجب خصمه لفترة تنتهي في ym. paid إجمالي الفوائد في مصدر القوائم أو None. يعيد None إذا وُجدت فوائد ولم يُعرف مكانها."""
+    v = y[kind].get(ym)
+    if v and y["cur"] == cur:
+        return v[0]
+    # المصدر الثاني يتأخر أحياناً ربعاً: المكان من آخر فترة معلنة، والمبلغ من مصدر القوائم
+    last = v or next((y[k][max(y[k])] for k in ("t", "a") if y[k]), None)
+    if last is None:
+        return None if paid else 0
+    if not last[0]:
+        return 0
+    if paid is not None:
+        return paid * last[0] / sum(last)
+    return last[0] if y["cur"] == cur else None
+
+
 def cash(sym):
-    """النقد والربح لآخر 12 شهراً ولآخر 3 سنوات مالية مكتملة، بعملة القوائم."""
+    """النقد والربح لآخر 12 شهراً ولآخر 3 سنوات مالية مكتملة، بعملة القوائم. النقد بعد الإيجار وبعد كل الفوائد المدفوعة."""
     rows, raw = page(f"{SOURCE}{sym}/financials/cash-flow-statement/")
     cur = re.search(r"Currency is\s*(?:<[^>]*>)*\s*([A-Z]{3})", raw) or re.search(r"[Mm]illions\s+([A-Z]{3})\b", raw)
+    cur = cur and cur[1]
     head = next((r for r in rows if r[0] == "Fiscal Year"), [])
     ends = next((r for r in rows if r[0] == "Period Ending"), [])
     pick = {}
     for r in rows:
-        if r[0] in ("Net Income", "Free Cash Flow", "Free Cash Flow After Leases", "Lease Payments"):
+        if r[0] in ("Net Income", "Free Cash Flow", "Free Cash Flow After Leases", "Lease Payments", "Cash Interest Paid"):
             pick.setdefault(r[0], [num(x) for x in r])
     ttm = head.index("TTM") if "TTM" in head else None
     fy = [i for i, h in enumerate(head) if re.fullmatch(r"FY \d{4}", h)][:3]
-    f, n, a, l = (pick.get(k) for k in ("Free Cash Flow", "Net Income", "Free Cash Flow After Leases", "Lease Payments"))
+    f, n, a, l, paid = (pick.get(k) for k in ("Free Cash Flow", "Net Income", "Free Cash Flow After Leases", "Lease Payments", "Cash Interest Paid"))
+
+    def end(i):
+        m = re.search(r"([A-Z][a-z]{2} \d{1,2}, \d{4})$", ends[i]) if i is not None and i < len(ends) else None
+        return str(dt.datetime.strptime(m[1], "%b %d, %Y").date()) if m else None
+    try:
+        y, lost = interest(sym), None
+    except Exception as x:  # بلا هذا المصدر لا يُعرف مكان الفوائد، والتخمين قد يخصمها مرتين أو يهملها
+        y, lost = None, f"تعذر مصدر الفوائد ({str(x)[:40]})"
+
+    def due(i):
+        return financed(y, "t" if i == ttm else "a", (end(i) or "")[:7], abs(paid[i]) if paid and paid[i] is not None else None, cur) if y else None
 
     def after(i):
-        if a and a[i] is not None:
-            return a[i]
-        return None if not f or f[i] is None else f[i] + ((l[i] if l else 0) or 0)  # المدفوعات مسجلة بالسالب
+        v = a[i] if a and a[i] is not None else None
+        if v is None and f and f[i] is not None:
+            v = f[i] + ((l[i] if l else 0) or 0)  # المدفوعات مسجلة بالسالب
+        d = due(i)
+        return None if v is None or d is None else v - d
     ok = len(fy) == 3 and n and all(n[i] is not None and after(i) is not None for i in fy)
-    end = re.search(r"([A-Z][a-z]{2} \d{1,2}, \d{4})$", ends[ttm if ttm else fy[0]]) if ends and (ttm or fy) else None
-    return {"cur": cur and cur[1], "fcf": after(ttm) if ttm else None, "ni": n[ttm] if n and ttm else None,
+    return {"cur": cur, "fcf": after(ttm) if ttm else None, "ni": n[ttm] if n and ttm else None,
             "fcf3": sum(after(i) for i in fy) if ok else None, "ni3": sum(n[i] for i in fy) if ok else None,
-            "end": str(dt.datetime.strptime(end[1], "%b %d, %Y").date()) if end else None}
+            "int": due(ttm) if ttm else None, "int3": sum(due(i) for i in fy) if ok else None, "lost": lost,
+            "end": end(ttm if ttm else fy[0]) if ttm or fy else None}
 
 
 def roic_history(sym):
@@ -262,12 +323,12 @@ def invest_track(res, sah, book, known, today):
     def cash3(r):
         x = cf(r)
         if x.get("fcf3") is None:
-            return None, "قوائم 3 سنوات غير مكتملة في المصدر"
+            return None, x.get("lost") or "قوائم 3 سنوات غير مكتملة في المصدر"
         if x["ni3"] <= 0:
             return False, "ربح 3 سنوات غير موجب"
         return x["fcf3"] / x["ni3"] > .7, f"{x['fcf3'] / x['ni3']:.0%}"
-    f.step("النقد", "70% فأكثر من ربح 3 سنوات تحوّل إلى نقد حر", cash3)
-    f.step("نقد السنة", "النقد الحر لآخر 12 شهراً أكبر من صفر", lambda r: (None, "غير متاح") if cf(r)["fcf"] is None
+    f.step("النقد", "70% فأكثر من ربح 3 سنوات تحوّل إلى نقد حر بعد الفوائد", cash3)
+    f.step("نقد السنة", "النقد الحر بعد الفوائد لآخر 12 شهراً أكبر من صفر", lambda r: (None, cf(r)["lost"] or "غير متاح") if cf(r)["fcf"] is None
            else (cf(r)["fcf"] > 0, f"{cf(r)['fcf']:,.0f} مليون"))
     quality = list(f.left)
 
@@ -298,7 +359,7 @@ def invest_track(res, sah, book, known, today):
             return None, "لا يوجد تقدير منشور"
         return p["ey"] >= hi + 4 and p["ey"] > p["ty"], f"{p['ey']:.1f}%" + (
             "" if p["ey"] > p["ty"] else "، والربح المتوقع ليس أعلى من الحالي")
-    f.step("سعر النقد", f"عائد النقد الحر أعلى من «صح» ({hi:.2f}%)", by_cash)
+    f.step("سعر النقد", f"عائد النقد الحر بعد الفوائد أعلى من «صح» ({hi:.2f}%)", by_cash)
     f.step("سعر الربح", f"عائد الربح المتوقع {hi + 4:.2f}% فأكثر", by_eps)
     f.step("الشرعية", "قائمتان معتمدتان", lambda r: shariah(r["s"], book))
     H = many(roic_history, [r["s"] for r in quality])
@@ -323,7 +384,7 @@ def invest_track(res, sah, book, known, today):
             ["الربح المتوقع ليس أعلى من الحالي"] if p["ey"] is not None and p["ey"] <= p["ty"] else [])
         return {"s": s, "n": r["n"], "g": r["g"], "c": r["c"], "p": r["p"], "roic": x["roic"], "roic5": H[s],
                 "debt": -x["netcash"] / x["ebitda"], "fcf3": c["fcf3"] / c["ni3"], "fy": p["fy"], "ey": p["ey"],
-                "src": p["src"], "end": c["end"], "warn": warn, "why": why, "sh": shariah(s, book),
+                "int": c["int"], "src": p["src"], "end": c["end"], "warn": warn, "why": why, "sh": shariah(s, book),
                 "known": k and {"class": k["class"], "blocker": k["blocker"], "date": k["date"]}}
     left = {r["s"] for r in f.left}
     rows = [brief(r) for r in quality]

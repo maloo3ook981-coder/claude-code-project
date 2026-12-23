@@ -16,13 +16,15 @@ r = {"c": 9, "s50": 8, "s200": 7, "atr": .5, "x": {"hh20": 10, "hh55": 11}}
 assert d.trigger(r) == ("breakout", 10, 9) and d.trigger({**r, "s50": 6}) == ("turtle", 11, 10)
 assert d.trigger({**r, "s200": None})[0] == "turtle"  # سهم حديث الإدراج
 
-# أسعار الاستثمار: المثالان المكتوبان في فلتر تاسي 4.1
+# أسعار الاستثمار: الأمثلة المكتوبة في فلتر تاسي 4.2
 sah = {"cur": 5.70, "avg": 29.93 / 6, "ok": True, "month": "2026-12"}
 z = d.targets(3.97, 9.17, .535, sah)
 assert near(z["by_eps"], 5.52) and near(z["by_cash"], 6.39) and z["bind"] == "الربح" and near(z["cap"], 5.52)
 assert near(z["buy"], 4.96, .01) and near(z["sell"], 7.99) and near(z["yld"], 13.48) and near(z["req"], 9.70)
 z = d.targets(47.50, 6.55, 10, sah)
 assert near(z["by_eps"], 103.1, .05) and near(z["cap"], 54.6, .05) and z["bind"] == "النقد" and near(z["buy"], 49.1, .05)
+z = d.targets(47.50, 128.4 / (63.95 * 47.50) * 100, 10, sah)  # بعد خصم الفوائد، ولا يتأثر الحد بتغير السعر
+assert near(z["cap"], 35.22, .02) and near(z["buy"], 31.70, .02) and near(d.targets(60, 128.4 / (63.95 * 60) * 100, 10, sah)["cap"], z["cap"])
 # «صح» الحالي تحت متوسطه: الحد من الأعلى منهما
 z = d.targets(10, 8, 1, {"cur": 4, "avg": 5, "ok": True})
 assert near(z["by_eps"], 100 / 9) and near(z["by_cash"], 16) and near(z["best"], 12.5) and near(z["sell"], 20)

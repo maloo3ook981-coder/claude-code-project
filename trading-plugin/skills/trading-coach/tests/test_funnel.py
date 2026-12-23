@@ -42,6 +42,31 @@ old = {"d": "1", "market_ok": False, "trade": {}, "wait": {"9": "ط"}, "invest":
 new = {"d": "2", "market_ok": True, "trade": {"9": "ط"}, "wait": {}, "invest": {"1": "أ"}}
 assert t.changes(old, old) == [] and len(t.changes(old, new)) == 3
 
+# الفوائد: تُخصم إن سُجلت في التمويل فقط، والمبلغ من مصدر القوائم إن تأخر المصدر الثاني ربعاً
+Y = lambda **k: {"a": {}, "t": {}, "cur": "SAR", **k}
+fin_, op_, mix = Y(t={"2026-06": (72, 0)}, a={"2025-12": (75.7, 0)}), Y(t={"2026-09": (0, 349)}), Y(t={"2026-06": (50, 50)})
+assert t.financed(fin_, "t", "2026-09", 70.5, "SAR") == 70.5 and t.financed(fin_, "a", "2025-12", 80, "SAR") == 75.7
+assert t.financed(op_, "t", "2026-09", 349, "SAR") == 0 and t.financed(op_, "a", "2024-12", 448, "SAR") == 0
+assert t.financed(mix, "t", "2026-09", 80, "SAR") == 40 and t.financed(fin_, "t", "2026-09", 20, "USD") == 20
+assert t.financed(Y(), "t", "2026-09", None, "SAR") == 0  # لا فوائد في المصدرين
+assert t.financed(Y(), "t", "2026-09", 5, "SAR") is None and t.financed(fin_, "t", "2026-09", None, "USD") is None  # لا تخمين
+sheet = [["Fiscal Year", "TTM", "FY 2025", "FY 2024", "FY 2023"],
+         ["Period Ending", "Sep '26 Sep 30, 2026", "Dec '25 Dec 31, 2025", "Dec '24 Dec 31, 2024", "Dec '23 Dec 31, 2023"],
+         ["Net Income", "583.16", "453.06", "265.75", "141.49"], ["Free Cash Flow", "206.62", "512.64", "470.48", "215.86"],
+         ["Lease Payments", "-7.72", "-5.85", "-4.1", "-4.75"], ["Cash Interest Paid", "70.5", "75.7", "88.43", "123.96"]]
+t.page = lambda url: (sheet, "Currency is SAR")
+t.interest = lambda s: Y(t={"2026-06": (72.1, 0)}, a={"2025-12": (75.7, 0), "2024-12": (88.43, 0), "2023-12": (123.96, 0)})
+c = t.cash("2320")
+assert math.isclose(c["fcf"], 128.4, abs_tol=.01) and math.isclose(c["fcf3"], 896.19, abs_tol=.02) and c["end"] == "2026-09-30" and c["int"] == 70.5
+
+
+def down(s):
+    raise OSError("x")
+
+
+t.interest = down
+assert t.cash("2320")["fcf"] is None and "الفوائد" in t.cash("2320")["lost"]  # تعذر المصدر يعني «ناقص»، لا نقداً أعلى
+
 # قراءة القوائم: أول شركة في القطاع مدموجة مع عنوانه، والصفحة المتغيرة تُرفض
 head = ["رمز السهم", "شركة", "الراجحي المالية 2026-03-31", "د.محمد بن سعود العصيمي 2026-10-26", "البلاد المالية 2026-03-31", ""]
 body = [["الطاقة 1000", "أ", "✔", "✔", "", ""]] + [[str(1001 + i), "ب", "✔", "✔" if i % 2 else "", "✔", ""] for i in range(250)]
