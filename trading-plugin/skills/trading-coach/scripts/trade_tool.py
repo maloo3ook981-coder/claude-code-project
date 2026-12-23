@@ -643,7 +643,7 @@ def load_many(paths):
         files += sorted(os.path.join(p, f) for f in os.listdir(p) if f.lower().endswith(".csv")) if os.path.isdir(p) else [p]
     if not files:
         sys.exit("لا توجد ملفات CSV.")
-    S = {}
+    S, vol = {}, {}
     for f in files:
         with open(f, encoding="utf-8-sig", newline="") as fh:
             rows = list(csv.DictReader(fh))
@@ -655,7 +655,10 @@ def load_many(paths):
             except SystemExit as x:
                 print(f"تنبيه: تخطيت {f}: {x}", file=sys.stderr)
                 continue
-            S[os.path.basename(f).rsplit(".", 1)[0]] = dict(zip(b["d"], b["c"]))
+            k = os.path.basename(f).rsplit(".", 1)[0]
+            S[k] = dict(zip(b["d"], b["c"]))
+            if any(b["v"]):  # متوسط قيمة التداول لآخر 63 جلسة، معروف في يوم القرار
+                vol[k] = dict(zip(b["d"], sma([x * y for x, y in zip(b["c"], b["v"])], 63)))
         elif len(files) == 1 and len(cols) > 2:
             dc = next((k for k in cols if k.strip().lower() in ALIASES["date"]), cols[0])
             raw = [(r[dc] or "").strip().split("T")[0].split(" ")[0] for r in rows]
@@ -687,7 +690,7 @@ def load_many(paths):
             out.append(last)
             age.append(None if n is None else i - n)
         px[k], seen[k] = out, age
-    return days, px, seen
+    return days, px, seen, vol
 
 
 def month_ends(days):
@@ -720,10 +723,11 @@ def perf(curve, days, lo, hi):
     return (curve[-1] / curve[0]) ** (1 / y) - 1, maxdd(curve)
 
 
-def ranks(px, seen, ends, k):
+def ranks(px, seen, ends, k, liquid=None):
     """زخم 12-1 عند نهاية الشهر k: من قبل 12 شهراً إلى قبل شهر واحد."""
     a, b, now = ends[k - 12], ends[k - 1], ends[k]
-    r = {s: p[b] / p[a] - 1 for s, p in px.items() if p[a] and seen[s][now] <= 5 and seen[s][a] <= 5}
+    r = {s: p[b] / p[a] - 1 for s, p in px.items() if p[a] and seen[s][now] <= 5 and seen[s][a] <= 5
+         and (liquid is None or liquid(s, now))}
     return sorted(r.items(), key=lambda x: -x[1])
 
 
@@ -745,7 +749,7 @@ def sample(days, lo, hi, curves):
 
 
 def cmd_momentum(a):
-    days, px, seen = load_many(a.paths)
+    days, px, seen, vol = load_many(a.paths)
     top, n = a.top, len(days)
     if top < 1:
         sys.exit("عدد الأسهم --top يجب أن يكون 1 فأكثر.")
@@ -758,7 +762,12 @@ def cmd_momentum(a):
     today = dt.date.today()
     closed = (today.year, today.month) != (days[-1].year, days[-1].month)
     live = ends + [n - 1]  # آخر يوم: قرار نهائي إن انتهى شهره، وإلا معاينة
-    R = {k: ranks(px, seen, live, k) for k in range(12, len(live))}
+    liquid = None
+    if a.min_value:
+        if not vol:
+            sys.exit("شرط السيولة يحتاج ملفاً لكل سهم فيه عمود Volume.")
+        liquid = lambda s, i: (vol.get(s, {}).get(days[i - seen[s][i]]) or 0) >= a.min_value
+    R = {k: ranks(px, seen, live, k, liquid) for k in range(12, len(live))}
     ok_k = [k for k in R if len(R[k]) >= 2 * top]
     if not ok_k:
         sys.exit("لا يوجد شهر فيه عدد كافٍ من الأسهم ذات تاريخ سنة كاملة.")
@@ -827,6 +836,8 @@ def cmd_momentum(a):
              f"التكلفة {cost * 100:.2f}% لكل جهة على كل ما يُباع ويُشترى.",
              "إذا اخترت القائمة اليوم من شركات ناجحة فالنتيجة أعلى من الواقع، لأنك تعرف من نجا.",
              "لا يوجد وقف خسارة في هذه الاستراتيجية. الخروج عند مراجعة الشهر فقط."]
+    if a.min_value:
+        notes.append(f"القائمة في كل شهر تقتصر على ما بلغ متوسط تداوله {a.min_value:,.0f} يومياً في آخر 63 جلسة.")
     if a.trend_filter:
         notes[0] += " هذا الفحص لترتيب الزخم وحده، دون فلتر متوسط 200."
     print("\n" + "\n".join("- " + x for x in notes))
@@ -1059,6 +1070,7 @@ def main():
     q = s.add_parser("momentum", help="الزخم الشهري: ترتيب عدة أسهم واختبارها")
     q.add_argument("paths", nargs="+", help="مجلد، أو ملفات CSV، أو ملف واحد فيه عمود لكل سهم")
     q.add_argument("--top", type=int, default=5, help="عدد الأسهم المختارة")
+    q.add_argument("--min-value", type=float, default=0, help="أدنى متوسط قيمة تداول يومية، مثل 5000000")
     q.add_argument("--trend-filter", action="store_true", help="استبدل السهم تحت متوسط 200 بنقد")
     q.add_argument("--html", help="مسار صفحة مرئية")
     costs(q)

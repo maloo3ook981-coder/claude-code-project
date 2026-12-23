@@ -14,12 +14,13 @@
 | [المخاطر والخطة](trading-plugin/skills/trading-coach/references/risk-and-plan.md) | حجم الصفقة، دفتر الصفقات، برنامج 12 أسبوعاً |
 | [الأدلة والأسواق](trading-plugin/skills/trading-coach/references/evidence-and-markets.md) | نتائج الاختبار وحدوده، وقواعد السوقين |
 
-تحتاج الأداة Python 3 فقط، وملف أسعار يومي CSV:
+تحتاج الأداة Python 3 فقط. السكربت الأول يجلب الأسعار من Yahoo Finance:
 
 </div>
 
 ```bash
-python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices.csv --name "اسم السهم" --html report.html
+python3 trading-plugin/skills/trading-coach/scripts/fetch_prices.py 2222 1120 --out prices/
+python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices/2222.csv --name "اسم السهم" --html report.html
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py momentum prices_folder/ --top 5
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py index tasi.csv --name "تاسي"
 ```
