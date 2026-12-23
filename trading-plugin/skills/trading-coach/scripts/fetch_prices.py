@@ -73,6 +73,18 @@ def clean_saudi(rows):
     return out, dropped, events
 
 
+def prices(s, start):
+    """صفوف نظيفة لرمز واحد، وملاحظة بما عُدّل."""
+    saudi = (s.isdigit() and len(s) == 4) or s.upper().endswith(".SR")
+    rows, note = [r for r in fetch(s + ".SR" if s.isdigit() and len(s) == 4 else s) if r[0] >= start], ""
+    if saudi and rows:
+        rows, dropped, events = clean_saudi(rows)
+        rows = [r[:5] + [0.0] if BAD_VOLUME[0] <= r[0] <= BAD_VOLUME[1] else r for r in rows]
+        note = (f"، حُذفت {dropped} قراءة خاطئة" if dropped else "") + (
+            f"، حُيّدت قفزات: {'، '.join(events)}" if events else "")
+    return rows, note
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("symbols", nargs="+")
@@ -85,10 +97,8 @@ def main():
     for n, s in enumerate(a.symbols):
         if n:
             time.sleep(0.3)
-        saudi = (s.isdigit() and len(s) == 4) or s.upper().endswith(".SR")
-        sym = s + ".SR" if s.isdigit() and len(s) == 4 else s
         try:
-            rows = [r for r in fetch(sym) if r[0] >= start]
+            rows, note = prices(s, start)
         except (urllib.error.URLError, KeyError, TypeError, IndexError, ValueError, TimeoutError) as x:
             print(f"{s}: تعذر الجلب ({x})", file=sys.stderr)
             bad += 1
@@ -97,12 +107,6 @@ def main():
             print(f"{s}: لا توجد بيانات", file=sys.stderr)
             bad += 1
             continue
-        note = ""
-        if saudi:
-            rows, dropped, events = clean_saudi(rows)
-            rows = [r[:5] + [0.0] if BAD_VOLUME[0] <= r[0] <= BAD_VOLUME[1] else r for r in rows]
-            note = (f"، حُذفت {dropped} قراءة خاطئة" if dropped else "") + (
-                f"، حُيّدت قفزات: {'، '.join(events)}" if events else "")
         path = os.path.join(a.out, s.replace(".SR", "").replace("^", "") + ".csv")
         with open(path, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)

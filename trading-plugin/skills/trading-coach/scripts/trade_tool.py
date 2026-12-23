@@ -503,25 +503,25 @@ def verdict(full, first, second):
     return "unstable", "غير مستقرة"
 
 
-def cmd_report(a):
-    b = load(a.csv)
-    t = indicators(b)
-    i = len(b["c"]) - 1
-    c = b["c"][i]
-    name = a.name or a.csv.replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
-    cost = (a.fee + a.slippage) / 100
-    res = backtest(b, cost, list(STRATS))
-    age = (dt.date.today() - b["d"][i]).days
-    v = {k: verdict(res["all"][k], res["a"][k], res["b"][k]) for k in STRATS}
-    sig = {}
+def signals(b, t, i):
+    """الوقف لكل استراتيجية تحققت شروط دخولها عند إغلاق اليوم i. متابعة الاتجاه حالة مستمرة، فلا تُعد إشارة."""
+    out = {}
     for k, (_, entry, _, _) in STRATS.items():
         s = entry(b, t, i) if k != "trend200" else None
-        if s is not None and s < c:
-            sig[k] = s
+        if s is not None and s < b["c"][i]:
+            out[k] = s
+    return out
+
+
+def opinion(b, t, res):
+    """الرأي الآلي وسببه، مع حكم كل استراتيجية والإشارات القائمة."""
+    i = len(b["c"]) - 1
+    v = {k: verdict(res["all"][k], res["a"][k], res["b"][k]) for k in STRATS}
+    sig = signals(b, t, i)
     ok_ = [k for k in STRATS if v[k][0] == "ok"]
     maybe = [k for k in STRATS if v[k][0] == "maybe"]
     names = lambda ks: "، ".join(STRATS[k][0] for k in ks)
-    down = t["s200"][i] and c < t["s200"][i]
+    down = t["s200"][i] and b["c"][i] < t["s200"][i]
     good_now = [k for k in sig if k in ok_]
     maybe_now = [k for k in sig if k in maybe]
     if good_now and not down:
@@ -535,6 +535,21 @@ def cmd_report(a):
         op, why = "انتظار", f"لا إشارة عند هذا الإغلاق. ما يستحق المتابعة: {names(ok_ + maybe)}."
     else:
         op, why = "لا يناسب المضاربة بهذه القواعد", "لم تثبت أي استراتيجية من الست ربحاً مستقراً عليه."
+    return op, why, v, sig
+
+
+def cmd_report(a):
+    b = load(a.csv)
+    t = indicators(b)
+    i = len(b["c"]) - 1
+    c = b["c"][i]
+    name = a.name or a.csv.replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
+    cost = (a.fee + a.slippage) / 100
+    res = backtest(b, cost, list(STRATS))
+    age = (dt.date.today() - b["d"][i]).days
+    op, why, v, sig = opinion(b, t, res)
+    names = lambda ks: "، ".join(STRATS[k][0] for k in ks)
+    down = t["s200"][i] and c < t["s200"][i]
     beat = [k for k in STRATS if res["all"][k]["cagr"] > res["all"]["hold"][0]]
     h = res["all"]["hold"]
     vs = (f"تفوقت على الاحتفاظ في العائد: {names(beat)}." if beat else "لم تتفوق أي استراتيجية على الاحتفاظ في العائد.")
