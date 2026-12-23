@@ -2,6 +2,8 @@
 
 <div dir="rtl">
 
+في هذا المستودع مهارتان لـ Claude: [بنك الدم](#المرجع-الأساسي-لبنك-الدم) و[المضارب الأمريكي](#المضارب-الأمريكي).
+
 ## المرجع الأساسي لبنك الدم
 
 مرجع عربي في بنك الدم وطب نقل الدم مع المصطلحات الإنجليزية، ومعه مهارة (Skill) لـ Claude وحاسبة صغيرة.
@@ -92,3 +94,22 @@ node tools/html_to_pdf.js "$PWD/out.html" blood-bank-reference.pdf
 افتح Issue واذكر الرقم والمصدر الصحيح. **لا تضع أي بيانات مرضى**؛ المستودع عام.
 
 </div>
+
+<div dir="rtl">
+
+## المضارب الأمريكي
+
+مهارة في `us-trader-plugin` تمسح أسهم S&P 500، وتفحص السهم مع الدخول والوقف والكمية وموعد النتائج، وتجمع ذلك مع نتيجة مهارة `us-filter` إن كانت مثبتة.
+
+> ⚠️ **تحليل تعليمي وليس توصية مرخصة.** في اختبار 2006–2026 لم تتفوق إشارات الدخول على شراء الأسهم الأقوى مباشرة. الأرقام وحدودها في [ملف الأدلة](us-trader-plugin/skills/us-trader/references/evidence.md).
+
+تحتاج Python 3 والاتصال بـ `query1.finance.yahoo.com` و`stockanalysis.com`.
+
+</div>
+
+```bash
+claude --plugin-dir ./us-trader-plugin
+cd us-trader-plugin/skills/us-trader
+python3 scripts/us_trader.py scan --html scan.html
+python3 scripts/us_trader.py check CAH --capital 20000
+```
