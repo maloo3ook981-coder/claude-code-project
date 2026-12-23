@@ -36,7 +36,8 @@ def fetch(symbols):
             bars = [(t, c) for t, c in zip(v.get("timestamp") or [], v.get("close") or []) if c]
             prev = v.get("previousClose") or v.get("chartPreviousClose")
             if bars and prev:
-                t, c = bars[-1]
+                # شموع 5 دقائق تقف عند 14:55 ولا تشمل مزاد الإغلاق، أما fulldayPrice فيشمله
+                t, c = bars[-1][0], v.get("fulldayPrice") or bars[-1][1]
                 out[k.replace(".SR", "")] = {"price": c, "prev": prev, "chg": (c / prev - 1) * 100,
                                              "time": dt.datetime.fromtimestamp(t, RIYADH)}
     return out
