@@ -233,6 +233,10 @@ def advance(folder, spy, days, a, cfg):
     first = min([D(r["entry_date"]) for r in trades if r["status"] == "مفتوحة"] + [days[0]]) - dt.timedelta(days=200)
     with ThreadPoolExecutor(6) as ex:
         P = dict(zip(sorted(need), ex.map(lambda s: series(s, first, a.csv_dir), sorted(need))))
+    for d in days:                              # سهم أو اثنان بلا سعر: إيقاف أو شطب. أكثر من ذلك: المصدر لم يكتمل، والمتابعة عليه تُفوّت خروجاً بصمت
+        lost = [s for s in need if P[s] and d not in P[s]["at"] and max(P[s]["at"]) >= prev[d]]
+        if len(lost) > max(2, 0.1 * len(need)):
+            raise ud.SourceError(f"أسعار {d} ناقصة لعدد {len(lost)} من {len(need)} سهماً تحت المتابعة")
     for r in trades:                            # توزيعة جديدة تغيّر الأسعار المعدلة، فيُعاد سعر الدخول من السلسلة نفسها
         p = P.get(r["symbol"]) if r["status"] == "مفتوحة" else None
         if p and D(r["entry_date"]) in p["at"]:
