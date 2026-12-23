@@ -31,6 +31,10 @@ f, fin, wait, _ = t.trade_track(rows(False), {"d": "d"}, book)
 assert not fin and len(wait) == 3  # السوق غير المناسب يمنع الدخول ولا يفرغ قائمة الانتظار
 f, fin, *_ = t.trade_track(rows(True), {"d": "d"}, {})
 assert not fin and len(f.missing) == 2  # بلا قوائم شرعية لا يجتاز أحد
+old = {"d": "1", "market_ok": False, "trade": {}, "wait": {"9": "ط"}, "invest": {"1": "أ"}}
+new = {"d": "2", "market_ok": True, "trade": {"9": "ط"}, "wait": {}, "invest": {"1": "أ"}}
+assert t.changes(old, old) == [] and len(t.changes(old, new)) == 3
+
 # قراءة القوائم: أول شركة في القطاع مدموجة مع عنوانه، والصفحة المتغيرة تُرفض
 head = ["رمز السهم", "شركة", "الراجحي المالية 2026-03-31", "د.محمد بن سعود العصيمي 2026-10-26", "البلاد المالية 2026-03-31", ""]
 body = [["الطاقة 1000", "أ", "✔", "✔", "", ""]] + [[str(1001 + i), "ب", "✔", "✔" if i % 2 else "", "✔", ""] for i in range(250)]

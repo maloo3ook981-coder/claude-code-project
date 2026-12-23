@@ -141,7 +141,8 @@ def load_sah(path):
     y, m = map(int, j["month"].split("-"))
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
     age = (now.year - y) * 12 + now.month - m
-    return {"cur": r[-1], "avg": sum(r) / 6, "month": j["month"], "ok": 0 <= age <= 1}
+    return {"cur": r[-1], "avg": sum(r) / 6, "month": j["month"], "ok": 0 <= age <= 1,
+            "rates": r, "source": j.get("source")}
 
 
 def load_csv(path):
@@ -324,6 +325,28 @@ def invest_track(res, sah, book, known, today):
             sorted((r for r in rows if r["s"] not in left), key=lambda r: -(r["ey"] or 0)))
 
 
+# ---------- المقارنة بالتشغيل السابق ----------
+def summary(out):
+    """ملخص صغير يُحفظ مع الصفحة: القوائم وحالة السوق، و«صح» حتى لا يضيع تحديثه بين التشغيلات."""
+    pick = lambda track, key: {r["s"]: r["n"] for r in out[track][key]}
+    return {"d": out["d"], "market_ok": out["up"] > cs.BREADTH, "trade": pick("trade", "final"),
+            "wait": pick("trade", "wait"), "invest": pick("invest", "final"),
+            "sah": {k: out["sah"][k] for k in ("month", "rates", "source")}}
+
+
+def changes(old, new):
+    """أسطر عمّا تغير منذ التشغيل السابق. القائمة الفارغة تعني لا تغيير."""
+    lines = []
+    if old["market_ok"] != new["market_ok"]:
+        lines.append("حالة السوق صارت " + ("مناسبة للدخول" if new["market_ok"] else "غير مناسبة للدخول"))
+    for key, name in (("trade", "قائمة مجتازي المضاربة"), ("invest", "قائمة مرشحي الاستثمار"), ("wait", "قائمة الانتظار")):
+        for verb, a, b in (("دخل", new[key], old[key]), ("خرج من", old[key], new[key])):
+            who = [f"{n} {s}" for s, n in a.items() if s not in b]
+            if who:
+                lines.append(f"{verb} {name}: {'، '.join(who)}")
+    return lines
+
+
 # ---------- العرض ----------
 def show(title, f):
     print(f"\n## {title}\n| المرحلة | القاعدة | بقي | خرج |\n|---|---|---|---|")
@@ -335,12 +358,17 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--only", choices=("trade", "invest"), help="مسار واحد فقط")
     p.add_argument("--json", help="حفظ النتائج")
+    p.add_argument("--summary", help="حفظ الملخص الصغير للمقارنة القادمة")
+    p.add_argument("--prev", help="ملخص التشغيل السابق، لعرض من دخل ومن خرج")
     p.add_argument("--sah", default=os.path.join(ASSETS, "sah.json"))
     p.add_argument("--shariah", default=os.path.join(ASSETS, "shariah.csv"), help="نسخة احتياطية إن تعذرت صفحة أرقام")
     p.add_argument("--save-shariah", action="store_true", help="تحديث النسخة الاحتياطية من الصفحة")
     p.add_argument("--verified", default=os.path.join(ASSETS, "verified.csv"))
     a = p.parse_args()
-    cos, sah, live = cs.companies(), load_sah(a.sah), True
+    cos, sah, live, prev = cs.companies(), load_sah(a.sah), True, None
+    if a.prev and os.path.exists(a.prev):
+        with open(a.prev, encoding="utf-8") as fh:
+            prev = json.load(fh)
     try:
         book = shariah_lists()
     except Exception as x:  # الحجب أو تغير الصفحة: النسخة الاحتياطية بتاريخها
@@ -405,6 +433,17 @@ def main():
     if a.json:
         with open(a.json, "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    done = len(good := [k for k in ("trade", "invest") if k in out and "err" not in out[k]]) == 2
+    if done:
+        new = summary(out)
+        if prev:
+            diff = changes(prev, new) if prev["d"] != new["d"] else ["الجلسة نفسها، فلا مقارنة"]
+            print(f"\n## التغير منذ {prev['d']}\n" + ("\n".join("- " + x for x in diff) or "لا تغيير"))
+        if a.summary:
+            with open(a.summary, "w", encoding="utf-8") as fh:
+                json.dump(new, fh, ensure_ascii=False, indent=1)
+    if not a.only:
+        print("\nحالة النشر:", "جاهز للنشر" if done else f"لا تنشر، اكتمل {len(good)} من مسارين")
     print("\nتحليل تعليمي وليس توصية مرخصة.")
 
 
