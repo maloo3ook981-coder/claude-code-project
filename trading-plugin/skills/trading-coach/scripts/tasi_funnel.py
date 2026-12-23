@@ -380,6 +380,25 @@ def show(title, f):
         print(f"| {name} | {rule} | {n} | {len(out) or ''} |")
 
 
+def collect(backup, save=False):
+    """أسعار السوق كله مع الشروط الأربعة، والقوائم الشرعية: (النتائج، حالة السوق أو None، القوائم، هل هي مباشرة)."""
+    cos, live = cs.companies(), True
+    try:
+        book = shariah_lists()
+    except Exception as x:  # الحجب أو تغير الصفحة: النسخة الاحتياطية بتاريخها
+        book, live = load_csv(backup), False
+        print(f"تعذرت القوائم الشرعية المباشرة ({x})، فاستُخدمت النسخة المحفوظة.", file=sys.stderr)
+    if save and live:
+        with open(backup, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, list(next(iter(book.values()))))
+            w.writeheader()
+            w.writerows(sorted(book.values(), key=lambda r: r["symbol"]))
+    with ProcessPoolExecutor(8) as ex:
+        res = list(ex.map(cs.check, *zip(*cos), chunksize=4))
+    m = cs.market([r.get("q") for r in res], len(cos))
+    return [cs.apply_gates(r, m) for r in res], m, book, live
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--only", choices=("trade", "invest"), help="مسار واحد فقط")
@@ -391,26 +410,13 @@ def main():
     p.add_argument("--save-shariah", action="store_true", help="تحديث النسخة الاحتياطية من الصفحة")
     p.add_argument("--verified", default=os.path.join(ASSETS, "verified.csv"))
     a = p.parse_args()
-    cos, sah, live, prev = cs.companies(), load_sah(a.sah), True, None
+    sah, prev = load_sah(a.sah), None
     if a.prev and os.path.exists(a.prev):
         with open(a.prev, encoding="utf-8") as fh:
             prev = json.load(fh)
-    try:
-        book = shariah_lists()
-    except Exception as x:  # الحجب أو تغير الصفحة: النسخة الاحتياطية بتاريخها
-        book, live = load_csv(a.shariah), False
-        print(f"تعذرت القوائم الشرعية المباشرة ({x})، فاستُخدمت النسخة المحفوظة.", file=sys.stderr)
-    if a.save_shariah and live:
-        with open(a.shariah, "w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, list(next(iter(book.values()))))
-            w.writeheader()
-            w.writerows(sorted(book.values(), key=lambda r: r["symbol"]))
-    with ProcessPoolExecutor(8) as ex:
-        res = list(ex.map(cs.check, *zip(*cos), chunksize=4))
-    m = cs.market([r.get("q") for r in res], len(cos))
+    res, m, book, live = collect(a.shariah, a.save_shariah)
     if not m:
         sys.exit("وصلت أسعار أقل من 80% من الشركات، فلم تُجرَ التصفية. أعد المحاولة لاحقاً.")
-    res = [cs.apply_gates(r, m) for r in res]
     today = dt.date.fromisoformat(m["d"])
     out = {"d": m["d"], "up": m["up"], "up1": m["up1"], "n": m["n"], "sah": sah,
            "shariah": bool(book), "shariah_live": live, "shariah_date": next((r.get("date") for r in book.values()), None)}

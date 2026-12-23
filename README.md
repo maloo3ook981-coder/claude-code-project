@@ -4,7 +4,7 @@
 
 ## مدرب المضاربة
 
-مهارة لـ Claude تختبر السهم على ست استراتيجيات بعد العمولة، وترتب الأسهم بالزخم الشهري، وتفحص السوق بفلتر المؤشر، وتعطي رأياً مع الوقف والكمية. تعليمية وليست توصية مرخصة.
+مهارة لـ Claude. قل لها «ملخص السوق السعودي» فتعطيك السوق ومرشحي المضاربة والاستثمار بأهدافهم. وتختبر السهم على ست استراتيجيات بعد العمولة، وترتب الأسهم بالزخم الشهري، وتفحص السوق بفلتر المؤشر، وتعطي رأياً مع الوقف والكمية. تعليمية وليست توصية مرخصة.
 
 | الملف | ما فيه |
 |---|---|
@@ -21,11 +21,12 @@
 ```bash
 python3 trading-plugin/skills/trading-coach/scripts/live_prices.py
 python3 trading-plugin/skills/trading-coach/scripts/check_stock.py البابطين
-python3 trading-plugin/skills/trading-coach/scripts/tasi_funnel.py --json tasi-funnel-page/funnel.json  # تصفية السوق كله
 python3 trading-plugin/skills/trading-coach/scripts/fetch_prices.py 2222 1120 --out prices/
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py report prices/2222.csv --name "اسم السهم" --html report.html
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py momentum prices_folder/ --top 5
 python3 trading-plugin/skills/trading-coach/scripts/trade_tool.py index tasi.csv --name "تاسي"
+python3 trading-plugin/skills/trading-coach/scripts/tasi_daily.py --html tasi.html  # ملخص السوق السعودي: المضاربة والاستثمار بالأهداف
+python3 trading-plugin/skills/trading-coach/scripts/tasi_funnel.py --json tasi-funnel-page/funnel.json  # تصفية السوق كله
 ```
 
 <div dir="rtl">

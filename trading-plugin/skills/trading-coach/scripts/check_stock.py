@@ -120,6 +120,14 @@ def snap(b, t):
             "vol": t["atr"][i] / c[i] if t["atr"][i] else None, "s100": tt.sma(c, 100)[i]}
 
 
+def extra(b, t):
+    """أرقام يومية لملخص السوق. مستويا الاختراق للجلسة القادمة، فيشملان اليوم."""
+    c, h, lo, i = b["c"], b["h"], b["l"], len(b["c"]) - 1
+    back = lambda n: c[i] / c[i - n] - 1 if i >= n else None
+    return {"w": back(5), "m3": back(63), "turn": c[i] * b["v"][i], "rv": t["rvol"][i], "hh20": max(h[-20:]), "hh55": max(h[-55:]),
+            "new_hi": i >= 250 and h[i] >= max(h[-250:]), "new_lo": i >= 250 and lo[i] <= min(lo[-250:])}
+
+
 def light(sym):
     try:
         b = bars(fp.prices(sym, dt.date.today() - dt.timedelta(days=900))[0])
@@ -195,7 +203,7 @@ def check(sym, name, sector="", fee=0.18, slip=0.05, start=dt.date(2014, 1, 1)):
     lv = tt.levels(b, atr)
     out = {"s": sym, "n": name, "g": sector, "d": str(b["d"][i]), "c": c, "p": c / b["c"][i - 1] - 1,
            "atr": atr, "s50": t["s50"][i], "s200": t["s200"][i], "rsi": t["rsi14"][i], "adx": t["adx"][i],
-           "val": traded(b), "q": snap(b, t), "hi": max(b["h"][-250:]), "lo": min(b["l"][-250:]),
+           "val": traded(b), "q": snap(b, t), "x": extra(b, t), "hi": max(b["h"][-250:]), "lo": min(b["l"][-250:]),
            "res": min((p for p, _ in lv if p > c), default=None), "sup": max((p for p, _ in lv if p <= c), default=None),
            "days": len(rows), "note": note.strip("، "), "cond": conditions(b, t, i),
            "px": b["c"][-250:], "a200": t["s200"][-250:]}
@@ -256,7 +264,7 @@ def compact(r):
     walk = lambda x: g(x) if isinstance(x, float) else [walk(y) for y in x] if isinstance(x, (list, tuple)) else \
         {k: walk(y) for k, y in x.items()} if isinstance(x, dict) else x
     keep = {k: r[k] for k in ("c", "px") if k in r}
-    out = walk({k: v for k, v in r.items() if k not in keep and k != "q"})
+    out = walk({k: v for k, v in r.items() if k not in keep and k not in ("q", "x")})
     if "q" in r:
         out["s100"] = g(r["q"]["s100"])
     if "cond" in out:  # أوصاف الشروط ثابتة، فتُكتب في الصفحة مرة واحدة
