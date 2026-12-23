@@ -5,6 +5,7 @@ python3 fetch_prices.py 2222 1120 4190 --out prices/
 python3 fetch_prices.py AAPL --out prices/ --start 2010-01-01
 
 الرمز من أربعة أرقام يُعامل سعودياً. الأسعار معدلة للتوزيعات والتقسيم، فآخر سعر صحيح والقديمة أقل من المعلن.
+جلسة اليوم لا تُحفظ قبل إغلاقها. لسعر اللحظة استخدم live_prices.py.
 """
 import argparse
 import csv
@@ -41,7 +42,13 @@ def fetch(sym):
         day = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
         f = a / c
         rows[day] = [day, *((k[x][i] or c) * f for x in ("open", "high", "low")), a, (k["volume"][i] or 0) / f]
-    return [rows[d] for d in sorted(rows)]
+    days = sorted(rows)
+    # أثناء الجلسة تكون قراءة اليوم سعراً مؤقتاً وليست إغلاقاً. البيانات متأخرة 15 دقيقة، فننتظر 20 بعد الإغلاق.
+    end = res["meta"].get("currentTradingPeriod", {}).get("regular", {}).get("end")
+    if days and end and time.time() < end + 1200:
+        if days[-1] == dt.datetime.fromtimestamp(end + off, dt.timezone.utc).date():
+            days.pop()
+    return [rows[d] for d in days]
 
 
 def clean_saudi(rows):
@@ -101,7 +108,7 @@ def main():
             w = csv.writer(fh)
             w.writerow(["Date", "Open", "High", "Low", "Close", "Volume"])
             w.writerows([r[0], *(f"{x:.6g}" for x in r[1:5]), f"{r[5]:.0f}"] for r in rows)
-        print(f"{s}: {len(rows)} يوماً، {rows[0][0]} إلى {rows[-1][0]}، آخر سعر {rows[-1][4]:.2f}{note}")
+        print(f"{s}: {len(rows)} يوماً، {rows[0][0]} إلى {rows[-1][0]}، آخر إغلاق {rows[-1][4]:.2f}{note}")
     sys.exit(1 if bad == len(a.symbols) else 0)
 
 
