@@ -20,6 +20,7 @@ Q = {"mom": 1, "vol": .01, "s100": 5}
 
 def stock(s, sig, market=True):
     return {"s": s, "n": s, "g": "x", "d": "d", "c": 10, "p": 0, "val": 9e6, "q": Q, "sig": sig,
+            "cond": {k: [("أ", True, ""), ("ب", k in sig, "")] for k in t.SHORT},
             "gate": [(market, ""), (True, ""), (True, ""), (True, "")]}
 
 
@@ -28,6 +29,12 @@ f, fin, wait, loose = t.trade_track(rows(True), {"d": "d"}, book)
 assert [r["s"] for r in fin] == ["1"] and len(wait) == 3 and [r["s"] for r in loose] == ["2"]
 assert [x[2] for x in f.stages][-3:] == [3, 2, 1]
 f, fin, wait, _ = t.trade_track(rows(False), {"d": "d"}, book)
+# القواعد الأربعة والاستراتيجيات الست تظهر لقائمة الانتظار حتى لو توقف القمع عند حالة السوق
+assert all(len(r["rules"]) == 4 and len(r["st"]) == 6 for r in wait) and wait[0]["rules"][3][1] is False
+assert list(t.SHORT) == list(t.tt.STRATS)
+cells = {n: t.mark(n, s, c) for n, _, s, c in wait[0]["st"]}
+assert cells["السلاحف"] == "✅ 2 من 2" and cells["ارتداد"] == "🟡 1 من 2" and cells[t.SHORT["trend200"]] == "نعم"
+assert t.mark("السلاحف", False, [("أ", False, "")]) == "0 من 1"  # شرط وحيد لم يتحقق ليس «قريباً»
 assert not fin and len(wait) == 3  # السوق غير المناسب يمنع الدخول ولا يفرغ قائمة الانتظار
 f, fin, *_ = t.trade_track(rows(True), {"d": "d"}, {})
 assert not fin and len(f.missing) == 2  # بلا قوائم شرعية لا يجتاز أحد

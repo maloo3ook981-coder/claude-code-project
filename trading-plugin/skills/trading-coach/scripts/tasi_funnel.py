@@ -34,6 +34,9 @@ FINANCIAL = {"البنوك", "التأمين", "الخدمات المالية"} 
 LISTS = ("العصيمي", "الراجحي", "الإنماء", "البلاد")
 SHARIAH = "https://www.argaam.com/ar/company/shariahcompanies/3/3/3"
 SOURCE = "https://stockanalysis.com/quote/tadawul/"
+RULES = (1, 2, 3, 0)  # ترتيب القواعد الأربعة في القمع: القوة، الهدوء، الاتجاه، ثم حالة السوق
+SHORT = {"trend200": "متابعة الاتجاه (حالة)", "turtle": "السلاحف", "breakout": "اختراق 20", "pullback": "ارتداد",
+         "rsi2": "RSI(2)", "squeeze": "بولنجر"}
 VERIFIED_DAYS = 120  # بعدها يكون التقدير اليدوي قد سبق نتائج ربع جديد على الأقل
 
 
@@ -211,19 +214,22 @@ def trade_track(res, m, book):
            lambda r: (False, r["err"]) if "err" in r else (r["d"] == m["d"], f"آخر سعر {r['d']}"))
     f.step("السيولة", "5 ملايين ريال يومياً فأكثر",
            lambda r: ((r["val"] or 0) >= cs.MIN_VALUE, f"{(r['val'] or 0) / 1e6:.1f} مليون"))
-    for j, (name, rule) in ((1, ("قوة السهم", "من أقوى ثلث في سنة دون آخر شهر")),
-                            (2, ("هدوء السهم", "ليس من أكثر ثلث الأسهم تذبذباً")),
-                            (3, ("الاتجاه", "الإغلاق فوق متوسط 100 يوم"))):
+    for j, (name, rule) in ((1, ("القاعدة 1: قوة السهم", "من أقوى ثلث في سنة دون آخر شهر")),
+                            (2, ("القاعدة 2: هدوء السهم", "ليس من أكثر ثلث الأسهم تذبذباً")),
+                            (3, ("القاعدة 3: الاتجاه", "الإغلاق فوق متوسط 100 يوم"))):
         f.step(name, rule, lambda r, j=j: r["gate"][j])
     wait = list(f.left)
-    f.step("حالة السوق", "أكثر من نصف الأسهم السائلة فوق متوسط 200", lambda r: r["gate"][0])
-    f.step("إشارة استراتيجية", "تحققت كل شروط استراتيجية واحدة على الأقل",
+    f.step("القاعدة 4: حالة السوق", "أكثر من نصف الأسهم السائلة فوق متوسط 200", lambda r: r["gate"][0])
+    f.step("الاستراتيجيات الست", "اكتملت شروط واحدة من خمس استراتيجيات دخول، والسادسة حالة اتجاه",
            lambda r: (bool(r["sig"]), "لا إشارة"))
     f.step("الشرعية", "قائمتان معتمدتان", lambda r: shariah(r["s"], book))
     brief = lambda r: {"s": r["s"], "n": r["n"], "g": r["g"], "c": r["c"], "p": r["p"], "mom": r["q"]["mom"],
                        "vol": r["q"]["vol"], "s100": r["q"]["s100"], "val": r["val"], "sh": shariah(r["s"], book),
                        "sig": {tt.STRATS[k][0]: v for k, v in r["sig"].items()}}
-    order = lambda x: sorted(map(brief, x), key=lambda r: -r["mom"])
+    # القواعد والاستراتيجيات شرطاً شرطاً، حتى تظهر ولو توقف القمع قبل مرحلتها
+    detail = lambda r: {**brief(r), "rules": [[cs.GATES[j], *r["gate"][j]] for j in RULES],
+                        "st": [[SHORT[k], tt.STRATS[k][0], k in r["sig"], c] for k, c in r["cond"].items()]}
+    order = lambda x: sorted(map(detail, x), key=lambda r: -r["mom"])
     loose = [{**brief(r), "miss": [cs.GATES[j].split(":")[0] for j, (o, _) in enumerate(r["gate"]) if not o]
               + ([] if (r["val"] or 0) >= cs.MIN_VALUE else ["السيولة"])}
              for r in good if r["sig"] and "gate" in r and r["s"] not in {x["s"] for x in f.left}]
@@ -348,6 +354,26 @@ def changes(old, new):
 
 
 # ---------- العرض ----------
+def mark(name, sig, conds):
+    """خلية الجدول: عدد الشروط المتحققة. 🟡 بقي شرط واحد بعد تحقق غيره. متابعة الاتجاه حالة فلا تأخذ علامة إشارة."""
+    ok = sum(c[1] is True for c in conds)
+    if name == SHORT["trend200"]:
+        return "نعم" if ok else "لا"
+    return ("✅ " if sig else "🟡 " if 0 < ok == len(conds) - 1 else "") + f"{ok} من {len(conds)}"
+
+
+def strategies(rows):
+    print("\n### الاستراتيجيات الست على من اجتاز القواعد 1 إلى 3")
+    if not rows:
+        print("لا يوجد سهم اجتاز القواعد الثلاث الأولى.")
+        return
+    print("| السهم | الشرعية | " + " | ".join(SHORT.values()) + " |\n" + "|---" * (len(SHORT) + 2) + "|")
+    for r in sorted(rows, key=lambda r: not r["sh"][0]):
+        print(f"| {r['n']} {r['s']} | {'مكتملة' if r['sh'][0] else 'غير مكتملة'} | "
+              + " | ".join(mark(n, sig, c) for n, _, sig, c in r["st"]) + " |")
+    print("الرقم: الشروط المتحققة من شروط الاستراتيجية. ✅ إشارة، 🟡 بقي شرط واحد وليست إشارة.")
+
+
 def show(title, f):
     print(f"\n## {title}\n| المرحلة | القاعدة | بقي | خرج |\n|---|---|---|---|")
     for name, rule, n, out in f.stages:
@@ -400,6 +426,7 @@ def main():
         out["trade"] = {**pack(f), "final": fin, "wait": wait, "loose": loose}
         show("مسار المضاربة", f)
         line = lambda r: f"- {r['n']} {r['s']}: {r['c']:,.2f}، زخم {r['mom']:+.0%}، الشرعية: {r['sh'][1]}"
+        strategies(wait)
         print(f"\nالمجتازون: {len(fin)}")
         for r in fin:
             print(line(r) + f"، {'، '.join(r['sig'])}، الوقف {max(r['sig'].values()):,.2f}، الخروج تحت {r['s100']:,.2f}")

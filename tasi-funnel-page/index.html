@@ -36,15 +36,24 @@ article p{margin-top:10px;font-size:15px;line-height:1.5}article p b{color:var(-
 .none{background:var(--panel);border-radius:8px;padding:18px;margin-top:16px}
 ul.notes{max-width:75ch;padding-inline-start:20px;margin:8px 0 0}ul.notes li{margin-bottom:6px}
 #old{background:var(--hot);color:#0c0d0e;font-weight:700;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+.scroll{overflow-x:auto;background:var(--panel);border-radius:8px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:6px 5px;text-align:center;border-top:1px solid var(--line)}thead th{border:0;font-size:13px;font-weight:500;color:var(--soft);line-height:1.3}
+tbody th,thead th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--panel);padding-inline-start:12px}
+tbody th button{padding:0;font-weight:700;line-height:1.3;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}tbody th small{display:block;font-weight:400;font-size:12px}
+tr.on th button{color:var(--hotink);text-decoration-color:currentColor}
+td span{display:inline-block;min-width:38px;padding:2px 5px;border:2px solid transparent;border-radius:5px;white-space:nowrap}td .near{border-color:var(--hot)}td .sig{background:var(--hot);color:#0c0d0e;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--hot);border-radius:4px;margin-inline-end:6px;vertical-align:-2px}.key .sig::before{background:var(--hot)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px 28px;margin-top:12px}.checks h4{margin:0;font-size:15px}.checks ul{display:block;max-height:none;margin:4px 0 0}.checks .no{color:var(--soft)}
 footer{color:var(--soft);font-size:14px;padding-bottom:48px}a{color:inherit}
 [hidden]{display:none!important}
-@media(max-width:640px){.st{grid-template-columns:minmax(0,1fr) 52px}.st i{height:22px}.st span.w{grid-column:1/-1;grid-row:2}}
+@media(max-width:640px){thead th{font-size:12px}th,td{padding:4px 1px}td{font-size:14px}td span{min-width:34px;padding:2px 3px}tbody th,thead th:first-child{padding-inline-start:8px}tbody th small{font-size:11px;white-space:nowrap}.st{grid-template-columns:minmax(0,1fr) 52px}.st i{height:22px}.st span.w{grid-column:1/-1;grid-row:2}}
 </style></head><body>
 <header><p id="old" hidden></p><h1 id="h">جارٍ تحميل التصفية…</h1><p id="sub"></p>
 <div class="tabs" role="tablist"><button role="tab" id="t-trade" data-t="trade">مضاربة</button><button role="tab" id="t-invest" data-t="invest">استثمار</button></div></header>
 <main id="main" hidden>
 <section id="funnel"><p class="soft" id="fnote"></p><div id="rows" style="margin-top:10px"></div></section>
 <section><h2 id="wt"></h2><p class="soft" id="wn"></p><div class="cards" id="win"></div></section>
+<section id="ssec"><h2>القواعد الأربعة والاستراتيجيات الست</h2><p class="soft">الأسهم التي اجتازت القواعد الثلاث الأولى. الرقم هو الشروط المتحققة من شروط كل استراتيجية. اضغط على السهم لترى كل شرط برقمه.</p><div class="scroll"><table><thead id="sh"></thead><tbody id="sb"></tbody></table></div><p class="soft key"><span class="sig">إشارة دخول</span><span>بقي شرط واحد، وليست إشارة</span></p><div class="out" id="sd" style="margin-top:12px"></div></section>
 <section id="nsec"><h2 id="nt"></h2><p class="soft" id="nn"></p><div class="cards" id="near"></div></section>
 <section id="lsec"><h2>إشارات ناقصة الشروط</h2><p class="soft">تحققت شروط استراتيجية، لكن الشروط الأربعة أو السيولة أو الشرعية لم تكتمل. لا دخول عليها.</p><div class="out"><ul id="loose"></ul></div></section>
 <section><h2>قبل أن تعتمد على النتيجة</h2><ul class="notes">
@@ -60,13 +69,19 @@ footer{color:var(--soft);font-size:14px;padding-bottom:48px}a{color:inherit}
 {
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),ltr=x=>`<bdi>${esc(x)}</bdi>`;
 const f=x=>x==null?'غير متاح':x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pc=(x,d=0)=>x==null?'غير متاح':(x<0?'−':'')+Math.abs(x).toFixed(d)+'%';
-const num=t=>esc(t).replace(/(?<![\d;#&])[+\-]?\d[\d,.]*[%x]?(?!;)/g,m=>ltr(m.replace('-','−')));
+const num=t=>esc(t).replace(/-0%/g,'0%').replace(/RSI\(2\)|2R|(?<![\d;#&])[+\-]?\d[\d,.]*[%x]?(?!;)/g,m=>ltr(m.replace('-','−')));
 const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n<11?`${n} ${few}`:`${n} ${many}`,firms=n=>cnt(n,'شركة واحدة','شركتان','شركات','شركة');
-let D,tab='trade',open=-1;
+let D,tab='trade',open=-1,pick;
 const dl=a=>`<dl>${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${ltr(v)}</dd></div>`).join('')}</dl>`;
 const card=(r,w,body)=>`<article class="${w?'win':''}"><header><h3>${esc(r.n)} <small>${ltr(r.s)}</small></h3><b>${ltr(f(r.c))}</b></header><small>${esc(r.g)}</small>${body}<p class="soft">الشرعية: ${esc(r.sh[1])}</p></article>`;
 const trade=(r,w)=>card(r,w,dl([['صعود السنة',(r.mom>0?'+':'')+pc(r.mom*100)],['التذبذب اليومي',pc(r.vol*100,1)],['متوسط 100 يوم',f(r.s100)]])+(w?`<p><b>${esc(Object.keys(r.sig).join('، '))}</b>. الوقف ${ltr(f(Math.max(...Object.values(r.sig))))}، والخروج عند إغلاق تحت ${ltr(f(r.s100))}.</p>`:''));
 const invest=(r,w)=>card(r,w,dl([['العائد على رأس المال ROIC',pc(r.roic)],['تحويل الربح إلى نقد، 3 سنوات',pc(r.fcf3*100)],['الدين ÷ EBITDA',r.debt<=0?'لا دين':r.debt.toFixed(1)+'x'],['عائد النقد الحر',pc(r.fy,1)],['عائد الربح المتوقع',pc(r.ey,1)],['نهاية آخر قوائم',r.end||'غير متاح']])+(r.why.length?`<p><b>المانع:</b> ${num(r.why.join('، '))}</p>`:'')+(r.warn.length?`<p>تحذير: ${num(r.warn.join('، '))}</p>`:'')+(r.known?`<p>آخر فحص كامل ${ltr(r.known.date)}: ${esc(r.known.class)}، بسبب ${esc(r.known.blocker)}.</p>`:''));
+const list=a=>`<ul>${a.map(([l,o,v])=>`<li class="${o?'':'no'}"><span>${o?'✓':o===false?'✕':'؟'} ${num(l)}</span><small>${num(v)}</small></li>`).join('')}</ul>`;
+const table=W=>{const R=W.filter(r=>r.st).sort((a,b)=>!!b.sh[0]-!!a.sh[0]);$('ssec').hidden=!R.length;if(!R.length)return;
+ const p=R.find(r=>r.s===pick)||R[0],hit=c=>c.filter(x=>x[1]===true).length;
+ $('sh').innerHTML=`<tr><th scope="col">السهم</th>${p.st.map(x=>`<th scope="col">${num(x[0])}</th>`).join('')}</tr>`;
+ $('sb').innerHTML=R.map(r=>`<tr class="${r===p?'on':''}"><th scope="row"><button data-s="${esc(r.s)}" aria-pressed="${r===p}">${esc(r.n)}</button><small>${r.sh[0]?'شرعي ✓':'شرعيته ناقصة'}</small></th>${r.st.map(([,,g,c],i)=>{const k=hit(c),near=k&&k===c.length-1;return `<td>${i?`<span class="${g?'sig':near?'near':''}">${ltr(k+'/'+c.length)}</span>`:k?'نعم':'لا'}</td>`}).join('')}</tr>`).join('');
+ $('sd').innerHTML=`<h3>${esc(p.n)} <small>${ltr(p.s)}</small></h3><div class="checks"><div><h4>القواعد الأربعة: ${ltr(hit(p.rules)+'/4')}</h4>${list(p.rules)}</div>${p.st.map(([,n,g,c],i)=>`<div><h4>${num(n)}: ${i?(g?'إشارة دخول':'لا إشارة'):'حالة، وليست إشارة'}</h4>${list(c)}</div>`).join('')}</div>`};
 const draw=()=>{const T=D[tab],tr=tab==='trade';for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
  if(!T||T.err){$('h').textContent='لم تكتمل تصفية الاستثمار اليوم';$('sub').textContent='مصدر القوائم المالية لم يستجب. النتيجة تُحدّث في التشغيل القادم.';$('main').hidden=true;return}
  $('main').hidden=false;const S=T.stages,n=T.final.length,all=S[0][2];
@@ -77,12 +92,14 @@ const draw=()=>{const T=D[tab],tr=tab==='trade';for(const b of document.querySel
  $('wt').textContent=tr?'المجتازون النهائيون':'مرشحون للتحقق اليدوي';
  $('wn').textContent=n?(tr?'مرشحون لصفقة ورقية، وليست توصية.':'اجتازوا كل ما يُفحص آلياً. تبقى البنود اليدوية قبل أي تصنيف.'):'';
  $('win').innerHTML=n?T.final.map(r=>(tr?trade:invest)(r,1)).join(''):`<p class="none" style="grid-column:1/-1">${tr&&D.up<=.5?'القائمة فارغة لأن شرط السوق لم يتحقق. هذه نتيجة صحيحة وليست خللاً، وستمتلئ وحدها عندما تكتمل الشروط.':'لا أحد اجتاز كل المراحل. القائمة الفارغة نتيجة صحيحة، ولا تُخفف الشروط لملئها.'}</p>`;
+ if(tr)table(T.wait);else $('ssec').hidden=true;
  const N=(tr?T.wait:T.near).filter(r=>!T.final.some(q=>q.s===r.s));$('nsec').hidden=!N.length;
  $('nt').textContent=tr?`قائمة الانتظار: ${firms(N.length)}`:`جودتها كافية وتوقفت بعدها: ${firms(N.length)}`;
  $('nn').textContent=tr?'قوية وهادئة وفوق متوسط 100 يوم. ينقصها تحسن السوق أو إشارة دخول أو الشرعية.':'اجتازت الجودة والدين والنقد. المانع مكتوب على كل بطاقة، وأغلبه السعر.';
  $('near').innerHTML=N.map(r=>(tr?trade:invest)(r,0)).join('');
  $('lsec').hidden=!tr||!T.loose.length;if(tr)$('loose').innerHTML=T.loose.map(r=>`<li><span>${esc(r.n)} <small>${ltr(r.s)}</small></span><small>ينقصه: ${esc(r.miss.join('، ')||'الشرعية')}</small></li>`).join('')};
 $('rows').onclick=e=>{const b=e.target.closest('.st');if(b){const i=+b.dataset.i;open=open===i?-1:i;draw();$('rows').querySelector(`[data-i="${i}"]`).focus()}};
+$('sb').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.s;draw();$('sb').querySelector(`[data-s="${pick}"]`).focus()}};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t};
 const route=()=>{const h=location.hash.slice(1);tab=h==='invest'?h:'trade';open=-1;if(D)draw()};addEventListener('hashchange',route);
 (async()=>{try{const r=await fetch('funnel.json');if(!r.ok)throw r.status;D=await r.json();
