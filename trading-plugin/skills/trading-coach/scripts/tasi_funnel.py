@@ -216,6 +216,13 @@ def load_csv(path):
         return {r["symbol"]: r for r in csv.DictReader(fh)}
 
 
+def excluded(sym, known, today):
+    """سبب الاستبعاد في آخر فحص كامل حديث، أو None. الرسوب المؤكد يدوياً لا تراه مراحل الأرقام."""
+    k = known.get(sym)
+    ok = k and k["class"].startswith("استبعاد") and 0 <= (today - dt.date.fromisoformat(k["date"])).days <= VERIFIED_DAYS
+    return f"{k['blocker']} ({k['date']})" if ok else None
+
+
 def shariah_lists():
     """قوائم أرقام: صف لكل سهم، وعمود لكل جهة بتاريخ تحديثها. قائمة الإنماء ليست في الصفحة."""
     rows, _ = page(SHARIAH)
@@ -362,6 +369,7 @@ def invest_track(res, sah, book, known, today):
     f.step("سعر النقد", f"عائد النقد الحر بعد الفوائد أعلى من «صح» ({hi:.2f}%)", by_cash)
     f.step("سعر الربح", f"عائد الربح المتوقع {hi + 4:.2f}% فأكثر", by_eps)
     f.step("الشرعية", "قائمتان معتمدتان", lambda r: shariah(r["s"], book))
+    f.step("الفحص الكامل", "ليس مستبعداً في آخر فحص يدوي", lambda r: (lambda x: (x is None, x))(excluded(r["s"], known, today)))
     H = many(roic_history, [r["s"] for r in quality])
 
     def brief(r):
@@ -381,7 +389,8 @@ def invest_track(res, sah, book, known, today):
         k = known.get(s)
         why = [f"عائد {n} {v:.1f}%" for n, v, h in (("النقد", p["fy"], hi), ("الربح المتوقع", p["ey"], hi + 4))
                if v is not None and v <= h] + (["لا تقدير منشور"] if p["ey"] is None else []) + (
-            ["الربح المتوقع ليس أعلى من الحالي"] if p["ey"] is not None and p["ey"] <= p["ty"] else [])
+            ["الربح المتوقع ليس أعلى من الحالي"] if p["ey"] is not None and p["ey"] <= p["ty"] else []) + (
+            [f"مستبعد: {z}"] if (z := excluded(s, known, today)) else [])
         return {"s": s, "n": r["n"], "g": r["g"], "c": r["c"], "p": r["p"], "roic": x["roic"], "roic5": H[s],
                 "debt": -x["netcash"] / x["ebitda"], "fcf3": c["fcf3"] / c["ni3"], "fy": p["fy"], "ey": p["ey"],
                 "int": c["int"], "src": p["src"], "end": c["end"], "warn": warn, "why": why, "sh": shariah(s, book),

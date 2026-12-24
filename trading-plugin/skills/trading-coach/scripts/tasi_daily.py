@@ -258,7 +258,7 @@ def price_block(r, sah, known, fc, today):
 
 def invest_tables(f, fin, near, sah, known, fc, today, trading):
     T = [("فلتر الاستثمار: كم بقي بعد كل مرحلة", ["المرحلة", "القاعدة", "بقي", "خرج"], [[a, b, str(n), str(len(o))] for a, b, n, o in f.stages])]
-    A, B, C, diffs, skip, blank, brief, cashy = [], [], [], [], [], [], [], []
+    A, B, C, diffs, skip, blank, brief, cashy, gone = [], [], [], [], [], [], [], [], []
     for r in fin:
         z, eps, src, diff, k = price_block(r, sah, known, fc[r["s"]], today)
         x, c = fc[r["s"]], r["c"]
@@ -287,6 +287,9 @@ def invest_tables(f, fin, near, sah, known, fc, today, trading):
         if not r["sh"][0]:
             skip.append(who(r))
             continue
+        if x := tf.excluded(r["s"], known, today):
+            gone.append(f"{who(r)}: {x}")
+            continue
         z, eps, src, diff, k = price_block(r, sah, known, fc[r["s"]], today)
         diffs += [diff] if diff else []
         if not z:
@@ -310,6 +313,8 @@ def invest_tables(f, fin, near, sah, known, fc, today, trading):
         notes.append("تقدير ربح مختلف بين الفحص الكامل والمصدر، والمعتمد هو الفحص: " + "؛ ".join(diffs) + ".")
     if skip:
         notes.append("اجتازت الجودة والنقد دون اكتمال الشرعية، فلا تُعرض لها أسعار: " + "، ".join(skip) + ".")
+    if gone:
+        notes.append("مستبعدة في آخر فحص كامل، فلا تُعرض لها أسعار: " + "؛ ".join(gone) + ".")
     if blank:
         notes.append("اجتازت الجودة والنقد ولا تكفي بياناتها لحساب سعر دخول: " + "؛ ".join(blank) + ".")
     return T, notes + ["مرشح الاستثمار ليس «جاهزاً» قبل فحص الأطراف ذات العلاقة ورأي المراجع والضريبة التكميلية والبنود غير المتكررة بمهارة tasi-filter. "

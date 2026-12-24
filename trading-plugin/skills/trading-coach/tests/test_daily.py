@@ -54,6 +54,15 @@ assert near(p[0]["cap"], 4.64) and "0.54" in p[3] and p[4]
 p = d.price_block(row, sah, known, fc, dt.date(2027, 6, 1))
 assert near(p[0]["cap"], 5.57) and p[3] is None and p[4] is None
 
+# المستبعد في فحص كامل حديث لا تُعرض له أسعار، والفحص القديم يُهمل
+gone = {"1": {**known["1"], "class": "استبعاد"}}
+assert d.tf.excluded("1", gone, dt.date(2026, 12, 24)) and not d.tf.excluded("1", gone, dt.date(2027, 6, 1)) and not d.tf.excluded("1", known, dt.date(2026, 12, 24))
+near_row = {**row, "sh": (True, ""), "why": [], "int": 0}
+F = d.tf.Funnel([])
+T, notes, _ = d.invest_tables(F, [], [near_row], sah, gone, {"1": fc}, dt.date(2026, 12, 24), set())
+assert T[-1][2] == [] and any("مستبعدة" in n and "أ 1" in n for n in notes)
+assert len(d.invest_tables(F, [], [near_row], sah, known, {"1": fc}, dt.date(2026, 12, 24), set())[0][-1][2]) == 1
+
 # التشغيل المجدول
 R = lambda *a: dt.datetime(*a, tzinfo=d.RIYADH)
 ix = lambda *a: {"at": R(*a)}
