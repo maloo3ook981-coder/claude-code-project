@@ -22,6 +22,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_stock as cs  # noqa: E402
 import tasi_funnel as tf  # noqa: E402
+import zones  # noqa: E402
 import trade_tool as tt  # noqa: E402
 
 RIYADH = dt.timezone(dt.timedelta(hours=3))
@@ -148,12 +149,7 @@ def aims(c, stop):
     return {"risk": (c - stop) / c, "t2": 3 * c - 2 * stop, "t3": 4 * c - 3 * stop}
 
 
-def trigger(r):
-    """أقرب اختراق يحوّل سهم الانتظار إلى إشارة: (الاستراتيجية، المستوى، الوقف). اختراق 20 يحتاج اتجاهاً صاعداً."""
-    up = r["s200"] and r["s50"] and r["c"] > r["s200"] and r["s50"] > r["s200"]
-    key = "breakout" if up else "turtle"
-    lv = r["x"]["hh20" if up else "hh55"]
-    return key, lv, lv - 2 * r["atr"]
+trigger = zones.trigger
 
 
 def trade_tables(f, fin, wait, loose, full, left):
@@ -199,6 +195,14 @@ def trade_tables(f, fin, wait, loose, full, left):
 
 
 # ---------- الاستثمار ----------
+def slow(x):
+    """بنود النمو الراسبة من تقديرات 2027. الناقص لا يُعد راسباً."""
+    return [n for n, v, h in (("نمو الربح", x["g"], .05), ("نمو الإيراد", x["rev"], .03)) if v is not None and v < h - 1e-9]
+
+
+NO_FC = {"eps": None, "g": None, "rev": None, "src": None, "tgt": None}
+
+
 def forecast(sym):
     """المنشور علناً في صفحة التوقعات: ربح السهم والإيراد للسنتين، ومتوسط هدف المحللين وعددهم."""
     rows, raw = tf.page(f"{tf.SOURCE}{sym}/forecast/")
@@ -266,7 +270,7 @@ def invest_tables(f, fin, near, sah, known, fc, today, trading):
         tgt = f"{W(x['tgt'][0], c)}، {x['tgt'][1]} محلل" if x["tgt"] else "–"
         A.append([who(r), N(c), *((W(z["buy"], c), f"{W(z['cap'], c)}، حد {z['bind']}", f"{N(z['fair'])} / {N(z['best'])}", W(z["sell"], c),
                                    f"{z['yld']:.1f}% / {z['req']:.1f}%") if z else ("–",) * 5), tgt, f"{eps:g} ({src})" if eps else "غير متاح"])
-        weak = [n for n, v, h in (("نمو الربح", x["g"], .05), ("نمو الإيراد", x["rev"], .03)) if v is not None and v < h - 1e-9]
+        weak = slow(x)
         where = "لا سعر دخول، ينقص تقدير أو رقم" if not z else "السعر ضمن الشراء المستهدف" if c <= z["buy"] else \
             "انتظر سعر الشراء المستهدف" if c <= z["cap"] else "أعلى من أقصى دخول"
         if weak:
@@ -296,11 +300,11 @@ def invest_tables(f, fin, near, sah, known, fc, today, trading):
             blank.append(f"{who(r)} ({'، '.join(r['why']) or 'رقم ناقص'})")
             continue
         C.append((z["cap"] / r["c"], [who(r), N(r["c"]), W(z["cap"], r["c"]), W(z["buy"], r["c"]), N(z["sell"]), f"{z['yld']:.1f}% / {z['req']:.1f}%",
-                                      "، ".join(r["why"]) or "–", f"{k['class']} ({k['date']})" if k else "–"]))
+                                      "، ".join(r["why"] + [f"{w} 2027 أقل من حد الفلتر" for w in slow(fc[r["s"]])]) or "–", f"{k['class']} ({k['date']})" if k else "–"]))
     T += [("مرشحو الاستثمار: أسعار الشراء والأهداف", ["السهم", "السعر", "الشراء المستهدف", "أقصى دخول", "السعر العادل أساسي / متفائل", "مراجعة البيع", "العائد / المطلوب",
                                                       "متوسط هدف المحللين", f"ربح السهم المتوقع {YEAR}"], A),
           ("مرشحو الاستثمار: الجودة والقرار", ["السهم", "التصنيف", "ROIC", "نقد 3 سنوات", "عائد النقد بعد الفوائد", "نمو الربح / الإيراد المتوقع", "تحذيرات", "في قوائم المضاربة", "ماذا تفعل"], B),
-          ("متابعة استثمارية: شركات جيدة يمنعها السعر", ["السهم", "السعر", "أقصى دخول", "الشراء المستهدف", "مراجعة البيع", "العائد / المطلوب", "المانع في التصفية", "آخر فحص كامل"],
+          ("متابعة استثمارية: شركات اجتازت الجودة ويمنعها السعر أو النمو", ["السهم", "السعر", "أقصى دخول", "الشراء المستهدف", "مراجعة البيع", "العائد / المطلوب", "المانع في التصفية", "آخر فحص كامل"],
            [x for _, x in sorted(C, key=lambda q: -q[0])])]
     notes = [f"«صح» {sah['cur']:.2f}% لشهر {sah['month']} ومتوسط 6 أشهر {sah['avg']:.2f}%."
              + ("" if sah["ok"] else " العائد قديم، فتوقفت مراحل السعر ولم تُحسب أسعار الدخول. حدّث assets/sah.json.")]
@@ -319,6 +323,44 @@ def invest_tables(f, fin, near, sah, known, fc, today, trading):
         notes.append("اجتازت الجودة والنقد ولا تكفي بياناتها لحساب سعر دخول: " + "؛ ".join(blank) + ".")
     return T, notes + ["مرشح الاستثمار ليس «جاهزاً» قبل فحص الأطراف ذات العلاقة ورأي المراجع والضريبة التكميلية والبنود غير المتكررة بمهارة tasi-filter. "
                        "«مراجعة البيع» سعر إعادة تقييم، والسعر العادل ناتج معادلة، وهدف المحللين رأيهم. لا شيء منها توقع مضمون."], brief
+
+
+def zone_table(fin, wait, full, acc, ifin, near, sah, known, fc, today):
+    """صفوف «أفضل مناطق الشراء والبيع» لكل المسارات. لا صف لسهم لم تكتمل شرعيته أو استُبعد. الاستثمار أقرب 5 إلى أسعارها."""
+    out, done = [], {r["s"] for r in fin}
+    for r in fin + [r for r in wait if r["s"] not in done]:
+        z = cs.zone(full[r["s"]], r["sh"][0])
+        if z and not zones.far(z):
+            out.append(zones.row(who(r), "مضاربة", z))
+    for r in acc or []:
+        if r["sh"][0] and r["stage"] != "recent":
+            z = zones.trade(r["c"], r["entry"], r["stop"], None, r["stage"] == "break", "" if r["stage"] == "break" else f"{r['label']}، وتحتاج حجم {r['vol']:,.0f}", r["max"])
+            if z:
+                out.append(zones.row(who(r), "تجميع", z))
+    inv = []
+    for r in ifin + near:
+        if not r["sh"][0] or tf.excluded(r["s"], known, today) or slow(fc.get(r["s"]) or NO_FC):   # ضعف النمو استبعاد وليس مسألة سعر
+            continue
+        z, _, _, _, k = price_block(r, sah, known, fc.get(r["s"]) or NO_FC, today)
+        passed = r in ifin
+        if not z or not passed and z["cap"] and z["cap"] / r["c"] < .7:      # يحتاج هبوطاً فوق 30%، فليس مرشحاً قريباً
+            continue
+        ready = bool(passed and k and k["class"] == "جاهز")
+        v = zones.invest(r["c"], z["buy"], z["cap"], z["sell"], z["fair"], z["bind"] == "النقد", ready, "" if ready or passed else "يمنعها السعر")
+        if v:
+            inv.append((not passed, -z["cap"] / r["c"], zones.row(who(r), "استثمار", v)))
+    return out + [x for *_, x in sorted(inv, key=lambda q: q[:2])[:5]]
+
+
+def forecasts(rows, near):
+    """تقديرات الأسهم المكتملة شرعياً. رفض المصدر يترك التقدير المحفوظ الحديث وحده."""
+    try:
+        fc = {s: {**NO_FC, **x} for s, x in tf.many(forecast, [r["s"] for r in rows]).items()}
+    except tf.Blocked:
+        fc = {r["s"]: NO_FC for r in rows}
+    for r in near:
+        fc.setdefault(r["s"], NO_FC)
+    return fc
 
 
 def exits(f, fin):
@@ -424,13 +466,7 @@ def main():
     n2 += n
     if g:
         rows = ifin + [r for r in near if r["sh"][0]]
-        empty = {"eps": None, "g": None, "rev": None, "src": None, "tgt": None}
-        try:
-            fc = {s: {**empty, **x} for s, x in tf.many(forecast, [r["s"] for r in rows]).items()}
-        except tf.Blocked:  # التقدير المحفوظ الحديث يكفي لبعض الأسهم، والباقي بلا سعر دخول
-            fc = {r["s"]: empty for r in rows}
-        for r in near:
-            fc.setdefault(r["s"], empty)
+        fc = forecasts(rows, near)
         trading = {r["s"] for r in fin + wait}
         T3, n3, b2 = invest_tables(g, ifin, near, sah, known, fc, today, trading)
         both = [who(r) for r in ifin if r["s"] in trading]
@@ -445,6 +481,8 @@ def main():
     elif g and not ifin:
         b2 = [["لا مرشح اليوم", "استثمار", "–", "–", "–", "–", "–", "توقفت التصفية عند «" + next(x[0] for x in g.stages if not x[2]) + "»"]]
     brief = [("المرشحون والأهداف في جدول واحد", ["السهم", "المسار", "السعر", "الدخول أو الشراء", "الوقف", "الهدف الأول", "الهدف الثاني", "الحالة"], b1[:9] + b2)]
+    zt = zone_table(fin, wait, full, None, ifin, near, sah, known, fc if g else {}, today)
+    brief.append(("أفضل مناطق الشراء والبيع", zones.HEAD, zt))
     parts = [("السوق", M, n1), ("المضاربة: القواعد الأربعة والاستراتيجيات الست", T2, n2), ("الاستثمار: فلتر تاسي", T3, n3)]
     for title, T, notes in parts[1:]:
         print(f"\n# {title}")
@@ -452,10 +490,12 @@ def main():
         print("\n" + "\n".join("- " + x for x in notes))
     print("\n# الخلاصة")
     show(brief)
+    if zt:
+        print("\n" + "\n".join("- " + x for x in zones.notes(True)))
     print("\nالمضاربة ورقية فقط. تحليل تعليمي وليس توصية مرخصة.")
     if a.html:
         with open(a.html, "w", encoding="utf-8") as fh:
-            fh.write(page(m["d"], head, m, sec, [("الخلاصة", brief, []), *parts]))
+            fh.write(page(m["d"], head, m, sec, [("الخلاصة", brief, zones.notes(True) if zt else []), *parts]))
         print(f"الصفحة: {a.html}")
 
 

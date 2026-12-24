@@ -22,6 +22,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_prices as fp  # noqa: E402
 import trade_tool as tt  # noqa: E402
+import zones  # noqa: E402
 
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "tasi_symbols.csv")
 ALIAS = {"موبايلي": "7020", "stc": "7010", "الاتصالات السعودية": "7010", "معادن": "1211", "الحبيب": "4013", "اكسترا": "4003"}
@@ -257,6 +258,20 @@ def show(r):
     if r["note"]:
         print(f"تنبيه البيانات: {r['note']}")
     print("لم تُفحص الشرعية ولا الأخبار ولا القوائم المالية.\n")
+
+
+def zone(r, legal):
+    """منطقة المضاربة: من الإشارة القائمة، وإلا من أقرب اختراق. None إن لم تكتمل الشرعية أو لم تُفحص."""
+    if not legal or "err" in r or not r.get("atr"):
+        return None
+    miss = [GATES[j].split(":")[0] for j, (o, _) in enumerate(r.get("gate", [])) if not o] + ([] if (r["val"] or 0) >= MIN_VALUE else ["السيولة"])
+    if "gate" not in r:
+        miss.append("الشروط الأربعة، ولم تُحسب")
+    note = f"ينقصها: {'، '.join(miss)}" if miss else ""
+    if r["sig"] and not miss:                   # إشارة ينقصها شرط لا تفتح دخولاً، فتُعرض خطة الاختراق كما في جدول الانتظار
+        return zones.trade(r["c"], r["c"], max(r["sig"].values()), r["q"]["s100"], True)
+    _, lv, stop = zones.trigger(r)
+    return zones.trade(r["c"], lv, stop, r["q"]["s100"], False, note or "الشروط الأربعة متحققة، وتنتظر الإشارة")
 
 
 def compact(r):
